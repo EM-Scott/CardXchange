@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -16,7 +15,6 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .toast-enter-active, .toast-leave-active { transition: all 0.3s ease; }
         .toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(-12px); }
-        #camera-reader video { width: 100% !important; border-radius: 0.5rem; object-fit: cover; }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800">
@@ -545,7 +543,7 @@
                         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-tags text-amber-500"></i>預設商品清單
                         </h2>
-                        <p class="text-xs text-slate-500">可填寫商品條碼以支援掃碼槍或手機鏡頭掃描；修改後請下載最新 <code class="bg-slate-100 px-1 rounded">config.json</code> 上傳至 GitHub。</p>
+                        <p class="text-xs text-slate-500">可填寫商品條碼或卡匣 Micro QR Code 編號；修改後請下載最新 <code class="bg-slate-100 px-1 rounded">config.json</code> 上傳至 GitHub。</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <label class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition flex items-center gap-1.5">
@@ -562,7 +560,7 @@
 
                 <!-- 快速新增列（含條碼） -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <input type="text" v-model="newProd.barcode" @keydown.enter.prevent="focusNewProdName" placeholder="商品條碼 (選填)" class="sm:col-span-3 p-2 text-xs font-mono border border-slate-200 rounded-lg bg-white outline-none">
+                    <input type="text" v-model="newProd.barcode" @keydown.enter.prevent="focusNewProdName" placeholder="條碼 / Micro QR" class="sm:col-span-3 p-2 text-xs font-mono border border-slate-200 rounded-lg bg-white outline-none">
                     <input type="text" v-model="newProd.series" placeholder="系列 (例: 星辰三彈)" class="sm:col-span-2 p-2 text-xs border border-slate-200 rounded-lg bg-white outline-none">
                     <input type="text" ref="newProdNameInput" v-model="newProd.name" placeholder="商品名稱 (例: 皮卡丘 6星)" class="sm:col-span-4 p-2 text-xs border border-slate-200 rounded-lg bg-white outline-none">
                     <input type="number" v-model.number="newProd.price" placeholder="預設單價" class="sm:col-span-1 p-2 text-xs border border-slate-200 rounded-lg bg-white outline-none">
@@ -575,7 +573,7 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
                         <thead class="sticky top-0 bg-slate-50 text-slate-600 border-b z-10">
                             <tr>
-                                <th class="p-2.5 w-36">條碼</th>
+                                <th class="p-2.5 w-36">條碼 / Micro QR</th>
                                 <th class="p-2.5 w-32">系列</th>
                                 <th class="p-2.5">商品名稱</th>
                                 <th class="p-2.5 w-24 text-right">預設單價</th>
@@ -770,7 +768,7 @@
                         class="w-full p-2 text-xs sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none">
                 </div>
 
-                <!-- 快速帶入工具：連續掃描新增（含手機鏡頭） / 多選預設商品 / 套用拆賣組合 -->
+                <!-- 快速帶入工具：連續掃描新增（支援 Micro QR Code + 變焦滑桿） / 多選預設商品 / 套用拆賣組合 -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-2">
@@ -790,7 +788,7 @@
                         </div>
                     </div>
 
-                    <!-- 啟用後的連續條碼掃描輸入列（支援掃碼槍 + 手機後置鏡頭） -->
+                    <!-- 啟用後的連續條碼掃描輸入列（掃碼槍 + 手機後置鏡頭 Micro QR Code） -->
                     <div v-if="isBarcodeScanActive" class="bg-indigo-50/90 border border-indigo-200 rounded-lg p-2.5 space-y-2">
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="relative flex-1 min-w-[180px]">
@@ -819,16 +817,60 @@
                             </button>
                         </div>
 
-                        <!-- 手機後置鏡頭即時掃碼預覽框 -->
-                        <div v-if="isCameraScannerOpen" class="bg-slate-900 rounded-xl p-2.5 space-y-2 border border-indigo-300">
-                            <div class="flex items-center justify-between text-[11px] text-slate-300 px-1">
+                        <!-- 手機後置鏡頭即時掃碼預覽框（支援 Micro QR Code + 放大倍率滑桿） -->
+                        <div v-if="isCameraScannerOpen" class="bg-slate-900 rounded-xl p-3 space-y-2.5 border border-indigo-300">
+                            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-300 px-1">
                                 <span class="flex items-center gap-1.5 font-bold text-emerald-400">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                    後置鏡頭掃描中（對準商品條碼 / QR Code）
+                                    支援 Micro QR Code / QR / 一維條碼
                                 </span>
                                 <span class="text-slate-400">1.5秒防連刷冷卻</span>
                             </div>
-                            <div id="camera-reader" class="w-full max-w-sm mx-auto overflow-hidden rounded-lg bg-black min-h-[180px]"></div>
+
+                            <!-- 鏡頭預覽與中央對焦框 -->
+                            <div class="relative w-full max-w-sm mx-auto aspect-[4/3] bg-black rounded-lg overflow-hidden border border-slate-700">
+                                <video ref="cameraVideoEl" autoplay playsinline muted
+                                    :style="!isHardwareZoomSupported ? { transform: `scale(${cameraZoomValue})`, transformOrigin: 'center center' } : {}"
+                                    class="w-full h-full object-cover transition-transform duration-150"></video>
+
+                                <!-- 中央瞄準框（專為卡匣小尺寸 Micro QR Code 設計） -->
+                                <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+                                    <div class="w-36 h-36 sm:w-40 sm:h-40 border-2 border-emerald-400/90 rounded-2xl shadow-[0_0_0_9999px_rgba(15,23,42,0.48)] relative">
+                                        <span class="absolute -top-1 -left-1 w-4 h-4 border-t-4 border-l-4 border-amber-400 rounded-tl-md"></span>
+                                        <span class="absolute -top-1 -right-1 w-4 h-4 border-t-4 border-r-4 border-amber-400 rounded-tr-md"></span>
+                                        <span class="absolute -bottom-1 -left-1 w-4 h-4 border-b-4 border-l-4 border-amber-400 rounded-bl-md"></span>
+                                        <span class="absolute -bottom-1 -right-1 w-4 h-4 border-b-4 border-r-4 border-amber-400 rounded-br-md"></span>
+                                    </div>
+                                    <span class="mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-[10px] text-slate-200 font-medium">
+                                        請將卡匣 Micro QR Code 置於框內（距離約 12~18 cm）
+                                    </span>
+                                </div>
+
+                                <div v-if="isWasmInitializing" class="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center text-xs text-emerald-300 gap-2">
+                                    <i class="fa-solid fa-spinner fa-spin text-xl"></i>
+                                    <span>正在啟動 Micro QR 解碼引擎...</span>
+                                </div>
+                            </div>
+
+                            <!-- 鏡頭放大倍率調整滑桿 -->
+                            <div class="max-w-sm mx-auto bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-2 flex items-center gap-2.5 text-xs text-slate-200">
+                                <i class="fa-solid fa-magnifying-glass-minus text-slate-400"></i>
+                                <span class="font-bold text-[11px] shrink-0 text-amber-300">
+                                    放大 {{ Number(cameraZoomValue).toFixed(1) }}x
+                                </span>
+                                <input type="range"
+                                    :min="cameraZoomMin"
+                                    :max="cameraZoomMax"
+                                    :step="cameraZoomStep"
+                                    v-model.number="cameraZoomValue"
+                                    @input="applyCameraZoom"
+                                    class="flex-1 accent-emerald-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                                <i class="fa-solid fa-magnifying-glass-plus text-slate-400"></i>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0">
+                                    {{ isHardwareZoomSupported ? '光學/硬體變焦' : '數位裁切變焦' }}
+                                </span>
+                            </div>
+
                             <p v-if="cameraErrorText" class="text-xs text-rose-400 font-bold text-center px-2">
                                 <i class="fa-solid fa-circle-exclamation mr-1"></i>{{ cameraErrorText }}
                             </p>
@@ -926,8 +968,8 @@
                             <i class="fa-solid fa-barcode"></i>
                         </div>
                         <div>
-                            <h4 class="text-base font-extrabold text-slate-800">發現未建檔條碼</h4>
-                            <p class="text-xs text-slate-500">條碼編號：<code class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-mono font-bold">{{ unknownBarcodeCode }}</code></p>
+                            <h4 class="text-base font-extrabold text-slate-800">發現未建檔條碼 / Micro QR</h4>
+                            <p class="text-xs text-slate-500">識別碼：<code class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-mono font-bold">{{ unknownBarcodeCode }}</code></p>
                         </div>
                     </div>
                     <button @click="closeUnknownBarcodeModal" class="text-slate-400 hover:text-slate-600">
@@ -1003,8 +1045,10 @@
 
     </div>
 
-    <script>
-        const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } = Vue;
+    <script type="module">
+        import { readBarcodes, prepareZXingModule } from "https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/reader/index.js";
+
+        const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } = window.Vue;
         const CONFIG_URL = "config.json";
 
         const fetchWithTimeout = async (url, options = {}, timeout = 10000) => {
@@ -1282,17 +1326,32 @@
                 const presetSearch = ref('');
                 const selectedPresetIndices = ref([]);
 
-                // 連續掃描狀態（掃碼槍 + 手機後置鏡頭）
+                // 連續掃描狀態（掃碼槍 + zxing-wasm 手機後置鏡頭 Micro QR Code）
                 const isBarcodeScanActive = ref(false);
                 const barcodeScannerInput = ref(null);
                 const barcodeScanValue = ref('');
                 const lastScanStatusText = ref('');
                 const lastScanStatusOk = ref(true);
 
-                // 手機鏡頭掃碼狀態與 1.5 秒防重複冷卻機制
+                // 手機鏡頭掃碼狀態、變焦滑桿與 1.5 秒防重複冷卻機制
                 const isCameraScannerOpen = ref(false);
+                const isWasmInitializing = ref(false);
+                const cameraVideoEl = ref(null);
                 const cameraErrorText = ref('');
-                let html5QrCodeInstance = null;
+
+                const isHardwareZoomSupported = ref(false);
+                const cameraZoomMin = ref(1.0);
+                const cameraZoomMax = ref(3.0);
+                const cameraZoomStep = ref(0.1);
+                const cameraZoomValue = ref(1.5);
+
+                let cameraMediaStream = null;
+                let cameraVideoTrack = null;
+                let cameraScanTimer = null;
+                let isDecodingFrame = false;
+                let offscreenCanvas = null;
+                let offscreenCtx = null;
+
                 let lastCameraScannedCode = '';
                 let lastCameraScannedAt = 0;
                 const CAMERA_SCAN_COOLDOWN_MS = 1500;
@@ -1323,92 +1382,189 @@
                     });
                 };
 
-                const stopCameraScanner = async () => {
-                    if (html5QrCodeInstance) {
+                const applyCameraZoom = async () => {
+                    if (isHardwareZoomSupported.value && cameraVideoTrack) {
                         try {
-                            const state = html5QrCodeInstance.getState();
-                            if (state === 2 || state === 3) { // SCANNING or PAUSED
-                                await html5QrCodeInstance.stop();
-                            }
-                            html5QrCodeInstance.clear();
+                            await cameraVideoTrack.applyConstraints({
+                                advanced: [{ zoom: Number(cameraZoomValue.value) }]
+                            });
+                        } catch (e) {
+                            // 若特定機型約束套用失敗則退回數位裁切變焦
+                            isHardwareZoomSupported.value = false;
+                        }
+                    }
+                };
+
+                const stopCameraScanner = () => {
+                    if (cameraScanTimer) {
+                        clearInterval(cameraScanTimer);
+                        cameraScanTimer = null;
+                    }
+                    isDecodingFrame = false;
+                    if (cameraMediaStream) {
+                        try {
+                            cameraMediaStream.getTracks().forEach(track => track.stop());
                         } catch (e) {}
-                        html5QrCodeInstance = null;
+                        cameraMediaStream = null;
+                    }
+                    cameraVideoTrack = null;
+                    if (cameraVideoEl.value) {
+                        cameraVideoEl.value.srcObject = null;
                     }
                     isCameraScannerOpen.value = false;
+                    isWasmInitializing.value = false;
                     cameraErrorText.value = '';
                 };
 
+                const scanCurrentVideoFrame = async () => {
+                    if (!isCameraScannerOpen.value || isDecodingFrame || isUnknownBarcodeModalOpen.value) return;
+                    const video = cameraVideoEl.value;
+                    if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+                    isDecodingFrame = true;
+                    try {
+                        if (!offscreenCanvas) {
+                            offscreenCanvas = document.createElement('canvas');
+                            offscreenCtx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
+                        }
+
+                        const vw = video.videoWidth;
+                        const vh = video.videoHeight;
+
+                        // 若無硬體變焦，依據滑桿倍率裁切中央區域；若有硬體變焦，裁切中央 65% 對焦框提升辨識率
+                        const effectiveZoom = isHardwareZoomSupported.value ? 1.5 : Number(cameraZoomValue.value) || 1.0;
+                        const cropRatio = Math.min(0.85, Math.max(0.25, 0.85 / effectiveZoom));
+                        const cropSize = Math.floor(Math.min(vw, vh) * cropRatio);
+                        const sx = Math.floor((vw - cropSize) / 2);
+                        const sy = Math.floor((vh - cropSize) / 2);
+
+                        // 輸出標準化解析度送入 zxing-wasm（兼顧細節與手機效能）
+                        const targetSize = Math.min(640, Math.max(360, cropSize));
+                        offscreenCanvas.width = targetSize;
+                        offscreenCanvas.height = targetSize;
+                        offscreenCtx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, targetSize, targetSize);
+
+                        const imageData = offscreenCtx.getImageData(0, 0, targetSize, targetSize);
+
+                        const results = await readBarcodes(imageData, {
+                            tryHarder: true,
+                            tryRotate: true,
+                            tryInvert: true,
+                            formats: ["MicroQRCode", "QRCode", "EAN-13", "EAN-8", "Code128", "Code39"],
+                            maxNumberOfSymbols: 1
+                        });
+
+                        if (results && results.length > 0 && results[0].text) {
+                            const code = String(results[0].text).trim();
+                            if (code) {
+                                const now = Date.now();
+                                if (!(code === lastCameraScannedCode && (now - lastCameraScannedAt) < CAMERA_SCAN_COOLDOWN_MS)) {
+                                    lastCameraScannedCode = code;
+                                    lastCameraScannedAt = now;
+                                    if (navigator.vibrate) {
+                                        try { navigator.vibrate(80); } catch (e) {}
+                                    }
+                                    processScannedCode(code, true);
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        // 忽略單幀解碼異常
+                    } finally {
+                        isDecodingFrame = false;
+                    }
+                };
+
                 const startCameraScanner = async () => {
-                    if (typeof Html5Qrcode === 'undefined') {
-                        addToast('條碼掃描元件尚未載入完成，請檢查網路連線', 'error');
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        cameraErrorText.value = '此瀏覽器不支援相機存取，請確認使用 HTTPS 網址並以 Safari 或 Chrome 開啟。';
+                        isCameraScannerOpen.value = true;
                         return;
                     }
+
+                    stopCameraScanner();
                     cameraErrorText.value = '';
                     isCameraScannerOpen.value = true;
+                    isWasmInitializing.value = true;
                     lastCameraScannedCode = '';
                     lastCameraScannedAt = 0;
 
                     await nextTick();
                     try {
-                        if (html5QrCodeInstance) {
-                            await stopCameraScanner();
-                            isCameraScannerOpen.value = true;
-                            await nextTick();
-                        }
-                        html5QrCodeInstance = new Html5Qrcode("camera-reader");
-                        const config = {
-                            fps: 10,
-                            qrbox: { width: 250, height: 130 },
-                            aspectRatio: 1.5
-                        };
+                        // 預載 zxing-wasm 模組
+                        await prepareZXingModule();
 
-                        await html5QrCodeInstance.start(
-                            { facingMode: "environment" },
-                            config,
-                            (decodedText) => {
-                                // 若正在操作未建檔條碼視窗，暫停處理避免背景連刷
-                                if (isUnknownBarcodeModalOpen.value) return;
-
-                                const code = String(decodedText || '').trim();
-                                if (!code) return;
-
-                                const now = Date.now();
-                                if (code === lastCameraScannedCode && (now - lastCameraScannedAt) < CAMERA_SCAN_COOLDOWN_MS) {
-                                    return;
-                                }
-                                lastCameraScannedCode = code;
-                                lastCameraScannedAt = now;
-
-                                if (navigator.vibrate) {
-                                    try { navigator.vibrate(80); } catch (e) {}
-                                }
-                                processScannedCode(code, true);
-                            },
-                            () => {
-                                // 忽略單幀未偵測到條碼的錯誤
+                        const stream = await navigator.mediaDevices.getUserMedia({
+                            audio: false,
+                            video: {
+                                facingMode: { ideal: "environment" },
+                                width: { ideal: 1920 },
+                                height: { ideal: 1080 },
+                                focusMode: { ideal: "continuous" }
                             }
-                        );
+                        });
+
+                        cameraMediaStream = stream;
+                        const tracks = stream.getVideoTracks();
+                        cameraVideoTrack = tracks && tracks.length > 0 ? tracks[0] : null;
+
+                        // 偵測是否支援硬體光學／感測器變焦
+                        if (cameraVideoTrack && typeof cameraVideoTrack.getCapabilities === 'function') {
+                            const caps = cameraVideoTrack.getCapabilities();
+                            if (caps && caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number' && caps.zoom.max > caps.zoom.min) {
+                                isHardwareZoomSupported.value = true;
+                                cameraZoomMin.value = caps.zoom.min;
+                                cameraZoomMax.value = Math.min(caps.zoom.max, 5.0);
+                                cameraZoomStep.value = caps.zoom.step || 0.1;
+                                // 預設自動放大至 2.0x（若在支援範圍內），方便直接對準小尺寸 Micro QR Code
+                                const defaultZoom = Math.min(cameraZoomMax.value, Math.max(cameraZoomMin.value, 2.0));
+                                cameraZoomValue.value = Math.round(defaultZoom * 10) / 10;
+                                await applyCameraZoom();
+                            } else {
+                                isHardwareZoomSupported.value = false;
+                                cameraZoomMin.value = 1.0;
+                                cameraZoomMax.value = 3.0;
+                                cameraZoomStep.value = 0.1;
+                                cameraZoomValue.value = 1.6;
+                            }
+                        } else {
+                            isHardwareZoomSupported.value = false;
+                            cameraZoomMin.value = 1.0;
+                            cameraZoomMax.value = 3.0;
+                            cameraZoomStep.value = 0.1;
+                            cameraZoomValue.value = 1.6;
+                        }
+
+                        if (cameraVideoEl.value) {
+                            cameraVideoEl.value.srcObject = stream;
+                            await cameraVideoEl.value.play();
+                        }
+
+                        isWasmInitializing.value = false;
+                        // 每 160ms 擷取一幀交由 zxing-wasm 解碼
+                        cameraScanTimer = setInterval(scanCurrentVideoFrame, 160);
                     } catch (err) {
+                        isWasmInitializing.value = false;
                         cameraErrorText.value = '無法開啟後置鏡頭，請確認瀏覽器已允許相機權限，或於 HTTPS 網址下開啟。';
                     }
                 };
 
                 const toggleCameraScanner = async () => {
                     if (isCameraScannerOpen.value) {
-                        await stopCameraScanner();
+                        stopCameraScanner();
                         focusBarcodeScanner();
                     } else {
                         await startCameraScanner();
                     }
                 };
 
-                const toggleBarcodeScanMode = async () => {
+                const toggleBarcodeScanMode = () => {
                     isBarcodeScanActive.value = !isBarcodeScanActive.value;
                     if (isBarcodeScanActive.value) {
                         lastScanStatusText.value = '';
                         focusBarcodeScanner();
                     } else {
-                        await stopCameraScanner();
+                        stopCameraScanner();
                     }
                 };
 
@@ -1450,7 +1606,7 @@
                     } else {
                         playScanBeep('error');
                         lastScanStatusOk.value = false;
-                        lastScanStatusText.value = `條碼「${code}」尚未建立對應商品，請於彈出視窗進行綁定或建檔`;
+                        lastScanStatusText.value = `識別碼「${code}」尚未建立對應商品，請於彈出視窗進行綁定或建檔`;
                         unknownBarcodeCode.value = code;
                         unknownBarcodeMode.value = appConfig.products.length > 0 ? 'bind' : 'create';
                         bindProductSearch.value = '';
@@ -1482,7 +1638,6 @@
 
                 const closeUnknownBarcodeModal = () => {
                     isUnknownBarcodeModalOpen.value = false;
-                    // 重設冷卻時間避免關閉瞬間立刻重掃同一張
                     lastCameraScannedAt = Date.now();
                     if (isBarcodeScanActive.value) focusBarcodeScanner();
                 };
@@ -1496,7 +1651,7 @@
                     addProductToOrderItems(target);
                     playScanBeep('success');
                     lastScanStatusOk.value = true;
-                    lastScanStatusText.value = `已將條碼「${unknownBarcodeCode.value}」綁定至「${target.name}」並加入訂單`;
+                    lastScanStatusText.value = `已將識別碼「${unknownBarcodeCode.value}」綁定至「${target.name}」並加入訂單`;
                     addToast(`條碼已綁定至「${target.name}」（記得匯出更新 config.json）`, 'success', 3500);
                     closeUnknownBarcodeModal();
                 };
@@ -1519,7 +1674,7 @@
                     addProductToOrderItems(newItem);
                     playScanBeep('success');
                     lastScanStatusOk.value = true;
-                    lastScanStatusText.value = `已建立新商品「${newItem.name}」並綁定條碼加入訂單`;
+                    lastScanStatusText.value = `已建立新商品「${newItem.name}」並綁定識別碼加入訂單`;
                     addToast(`已建立新商品並綁定條碼（記得匯出更新 config.json）`, 'success', 3500);
                     closeUnknownBarcodeModal();
                 };
@@ -1567,8 +1722,8 @@
                     if (isBarcodeScanActive.value) focusBarcodeScanner();
                 };
 
-                const closeOrderModal = async () => {
-                    await stopCameraScanner();
+                const closeOrderModal = () => {
+                    stopCameraScanner();
                     isOrderModalOpen.value = false;
                     editingOrderOriginal.value = null;
                 };
@@ -1613,7 +1768,7 @@
                     addToast(`已依總額 NT$ ${targetTotal} 均分單價為 NT$ ${unitAvg}`, 'info', 2500);
                 };
 
-                const saveOrderForm = async () => {
+                const saveOrderForm = () => {
                     const payload = {
                         id: orderForm.id.trim(),
                         date: orderForm.date,
@@ -1631,11 +1786,11 @@
 
                     if (editingOrderOriginal.value) {
                         Object.assign(editingOrderOriginal.value, payload);
-                        await closeOrderModal();
+                        closeOrderModal();
                         syncOrdersToCloud('訂單修改已儲存並同步雲端');
                     } else {
                         appOrders.value.unshift(payload);
-                        await closeOrderModal();
+                        closeOrderModal();
                         syncOrdersToCloud('新訂單已建立並同步雲端');
                     }
                 };
@@ -2053,7 +2208,8 @@
                     handleQuickStatusChange, deleteOrder,
                     isOrderModalOpen, editingOrderOriginal, orderForm, openOrderModal, closeOrderModal,
                     isBarcodeScanActive, toggleBarcodeScanMode, barcodeScannerInput, barcodeScanValue,
-                    isCameraScannerOpen, toggleCameraScanner, cameraErrorText,
+                    isCameraScannerOpen, isWasmInitializing, cameraVideoEl, toggleCameraScanner, cameraErrorText,
+                    isHardwareZoomSupported, cameraZoomMin, cameraZoomMax, cameraZoomStep, cameraZoomValue, applyCameraZoom,
                     isScanSoundEnabled, lastScanStatusText, lastScanStatusOk, handleBarcodeScan,
                     isUnknownBarcodeModalOpen, unknownBarcodeCode, unknownBarcodeMode,
                     bindProductSearch, bindTargetProductIndex, bindableProductOptions, quickCreateProd,
