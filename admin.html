@@ -62,6 +62,9 @@
                         <span class="flex items-center gap-3"><i class="fa-solid fa-cart-plus w-5 text-center"></i>建立新訂單</span>
                         <span v-if="currentOrder.items.length > 0" class="text-xs px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold">{{ currentOrder.items.length }}</span>
                     </a>
+                    <a @click="switchTab('analytics')" :class="currentTab === 'analytics' ? 'bg-purple-600 text-white shadow-md' : 'hover:bg-slate-800 hover:text-white'" class="flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition font-medium">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>報表分析
+                    </a>
                     <a @click="switchTab('options')" :class="currentTab === 'options' ? 'bg-emerald-600 text-white shadow-md' : 'hover:bg-slate-800 hover:text-white'" class="flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition font-medium">
                         <i class="fa-solid fa-list-check w-5 text-center"></i>靜態設定編輯器
                     </a>
@@ -382,7 +385,248 @@
                     </div>
                 </div>
 
-                <!-- 3. 靜態設定編輯器 -->
+                <!-- 3. 報表分析 -->
+                <div v-show="currentTab === 'analytics'" class="space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-l-4 border-purple-600 pl-3">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">銷售與消費報表分析</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">彙整總銷售額、各系列／平台表現以及各項商品的累積銷量與金額。</p>
+                        </div>
+                        <button @click="exportAnalyticsToExcel" :disabled="analyticsProductList.length === 0"
+                            :class="analyticsProductList.length > 0 ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md' : 'bg-slate-200 text-slate-400 cursor-not-allowed'"
+                            class="w-full sm:w-auto justify-center px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i>匯出商品銷售報表
+                        </button>
+                    </div>
+
+                    <!-- 報表篩選列 -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">款項狀態範圍</label>
+                                <select v-model="analyticsStatusScope" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                                    <option value="ALL">全部訂單（含處理中）</option>
+                                    <option value="PAID">僅計算已收款訂單</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">銷售平台</label>
+                                <select v-model="analyticsPlatformFilter" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                                    <option value="ALL">全部平台</option>
+                                    <option v-for="plat in analyticsAvailablePlatforms" :key="plat" :value="plat">{{ plat }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">商品系列</label>
+                                <select v-model="analyticsSeriesFilter" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                                    <option value="ALL">全部系列</option>
+                                    <option v-for="sr in analyticsAvailableSeries" :key="sr" :value="sr">{{ sr }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">開始日期</label>
+                                <input type="date" v-model="analyticsStartDate" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">結束日期</label>
+                                    <input type="date" v-model="analyticsEndDate" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                                </div>
+                                <button v-if="hasAnalyticsFilter" type="button" @click="resetAnalyticsFilters" title="重設篩選"
+                                    class="self-end px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-sm font-bold transition shrink-0">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 關鍵指標 KPI 卡片 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                                <span>總銷售額</span>
+                                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
+                            </div>
+                            <div class="text-2xl font-black text-emerald-600 mt-2">
+                                NT$ {{ analyticsSummary.totalRevenue.toLocaleString() }}
+                            </div>
+                            <div v-if="analyticsStatusScope === 'ALL'" class="text-[11px] text-slate-400 mt-1.5 flex flex-wrap gap-x-2">
+                                <span class="text-emerald-600 font-medium">已收 ${{ analyticsSummary.paidRevenue.toLocaleString() }}</span>
+                                <span>/</span>
+                                <span class="text-amber-600 font-medium">未收 ${{ analyticsSummary.unpaidRevenue.toLocaleString() }}</span>
+                            </div>
+                            <div v-else class="text-[11px] text-emerald-600 font-medium mt-1.5">僅統計已收款入帳金額</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                                <span>累積販售總數量</span>
+                                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-cubes"></i></span>
+                            </div>
+                            <div class="text-2xl font-black text-slate-800 mt-2">
+                                {{ analyticsSummary.totalQuantity.toLocaleString() }} <span class="text-sm font-normal text-slate-500">件</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-1.5">共 {{ analyticsProductList.length }} 種不同商品</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                                <span>篩選訂單筆數</span>
+                                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                            </div>
+                            <div class="text-2xl font-black text-slate-800 mt-2">
+                                {{ analyticsSummary.orderCount.toLocaleString() }} <span class="text-sm font-normal text-slate-500">筆</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-1.5">平均每筆 {{ analyticsSummary.avgItemsPerOrder }} 件商品</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                                <span>平均客單價</span>
+                                <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
+                            </div>
+                            <div class="text-2xl font-black text-purple-700 mt-2">
+                                NT$ {{ analyticsSummary.avgOrderValue.toLocaleString() }}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-1.5">平均單件均價 NT$ {{ analyticsSummary.avgItemPrice.toLocaleString() }}</div>
+                        </div>
+                    </div>
+
+                    <!-- 系列與平台佔比分析 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- 各系列銷售佔比 -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-purple-600"></i>各系列銷售佔比
+                            </h3>
+                            <div v-if="analyticsSeriesBreakdown.length > 0" class="space-y-3.5 max-h-64 overflow-y-auto pr-1">
+                                <div v-for="sr in analyticsSeriesBreakdown" :key="sr.name" class="space-y-1">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-bold text-slate-700">{{ sr.name }} <span class="text-slate-400 font-normal">({{ sr.quantity }} 件)</span></span>
+                                        <span class="font-bold text-purple-700">NT$ {{ sr.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ sr.percent }}%)</span></span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-purple-500 rounded-full transition-all duration-500" :style="{ width: sr.percent + '%' }"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="py-8 text-center text-xs text-slate-400">尚無系列銷售資料</div>
+                        </div>
+
+                        <!-- 各平台銷售分布 -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-store text-indigo-600"></i>各平台銷售分布
+                            </h3>
+                            <div v-if="analyticsPlatformBreakdown.length > 0" class="space-y-3.5 max-h-64 overflow-y-auto pr-1">
+                                <div v-for="pl in analyticsPlatformBreakdown" :key="pl.name" class="space-y-1">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-bold text-slate-700">{{ pl.name }} <span class="text-slate-400 font-normal">({{ pl.orderCount }} 筆 / {{ pl.quantity }} 件)</span></span>
+                                        <span class="font-bold text-indigo-700">NT$ {{ pl.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ pl.percent }}%)</span></span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" :style="{ width: pl.percent + '%' }"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="py-8 text-center text-xs text-slate-400">尚無平台銷售資料</div>
+                        </div>
+                    </div>
+
+                    <!-- 各項商品販售數量與累積金額明細表 -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4 pb-3 border-b">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-ranking-star text-amber-500"></i>各項商品販售統計排行
+                                    <span class="text-xs font-normal text-slate-400">(共 {{ filteredAnalyticsProducts.length }} 項商品)</span>
+                                </h3>
+                            </div>
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+                                <!-- 排序切換 -->
+                                <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-bold">
+                                    <button type="button" @click="analyticsSortBy = 'revenue'"
+                                        :class="analyticsSortBy === 'revenue' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                        class="px-3 py-1.5 rounded-md transition">
+                                        依累積金額排序
+                                    </button>
+                                    <button type="button" @click="analyticsSortBy = 'quantity'"
+                                        :class="analyticsSortBy === 'quantity' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                        class="px-3 py-1.5 rounded-md transition">
+                                        依販售數量排序
+                                    </button>
+                                </div>
+
+                                <!-- 商品關鍵字搜尋 -->
+                                <div class="relative w-full sm:w-60">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" v-model="analyticsProductSearch" placeholder="搜尋商品或系列..."
+                                        class="w-full pl-8 pr-7 py-1.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-slate-50 focus:bg-white">
+                                    <button v-if="analyticsProductSearch" type="button" @click="analyticsProductSearch = ''"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                        <i class="fa-solid fa-circle-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm min-w-[680px]">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 border-b">
+                                        <th class="p-3 w-16 text-center">排名</th>
+                                        <th class="p-3 w-36">系列</th>
+                                        <th class="p-3 min-w-[200px]">商品名稱</th>
+                                        <th class="p-3 text-right w-32">販售數量</th>
+                                        <th class="p-3 text-right w-28">平均單價</th>
+                                        <th class="p-3 text-right w-40">累積販售金額</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(item, idx) in filteredAnalyticsProducts" :key="item.key" class="border-b hover:bg-slate-50 transition">
+                                        <td class="p-3 text-center font-bold">
+                                            <span v-if="idx === 0" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs">1</span>
+                                            <span v-else-if="idx === 1" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs">2</span>
+                                            <span v-else-if="idx === 2" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs">3</span>
+                                            <span v-else class="text-slate-400 text-xs">{{ idx + 1 }}</span>
+                                        </td>
+                                        <td class="p-3">
+                                            <span v-if="item.series" class="text-[11px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded whitespace-nowrap">{{ item.series }}</span>
+                                            <span v-else class="text-xs text-slate-400">-</span>
+                                        </td>
+                                        <td class="p-3 font-medium text-slate-800 break-words">{{ item.name }}</td>
+                                        <td class="p-3 text-right whitespace-nowrap">
+                                            <span class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">{{ item.quantity.toLocaleString() }} 件</span>
+                                            <span class="block text-[11px] text-slate-400 mt-0.5">{{ item.qtyPercent }}%</span>
+                                        </td>
+                                        <td class="p-3 text-right text-slate-500 font-mono whitespace-nowrap">
+                                            NT$ {{ item.avgPrice.toLocaleString() }}
+                                        </td>
+                                        <td class="p-3 text-right whitespace-nowrap">
+                                            <span class="font-extrabold text-emerald-600 text-base">NT$ {{ item.revenue.toLocaleString() }}</span>
+                                            <span class="block text-[11px] text-slate-400 mt-0.5">佔總額 {{ item.revenuePercent }}%</span>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="filteredAnalyticsProducts.length === 0">
+                                        <td colspan="6" class="p-10 text-center text-slate-400">
+                                            目前篩選條件下尚無商品銷售資料。
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot v-if="filteredAnalyticsProducts.length > 0" class="bg-slate-100/80 font-bold text-slate-700 border-t-2 border-slate-200">
+                                    <tr>
+                                        <td colspan="3" class="p-3 text-right">篩選商品合計：</td>
+                                        <td class="p-3 text-right text-blue-700 whitespace-nowrap">{{ filteredAnalyticsTotals.quantity.toLocaleString() }} 件</td>
+                                        <td class="p-3 text-right text-slate-400 font-normal">-</td>
+                                        <td class="p-3 text-right text-emerald-700 text-base whitespace-nowrap">NT$ {{ filteredAnalyticsTotals.revenue.toLocaleString() }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 靜態設定編輯器 -->
                 <div v-show="currentTab === 'options'" class="space-y-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 border-l-4 border-emerald-600 pl-3">
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-800">靜態設定編輯器 (產生 config.json)</h2>
@@ -589,6 +833,15 @@
                 const bundleTotalPrice = ref(null);
                 const expandedOrders = ref([]);
                 const selectedProductSeriesFilter = ref('ALL');
+
+                // 報表分析狀態
+                const analyticsStatusScope = ref('ALL');
+                const analyticsPlatformFilter = ref('ALL');
+                const analyticsSeriesFilter = ref('ALL');
+                const analyticsStartDate = ref('');
+                const analyticsEndDate = ref('');
+                const analyticsSortBy = ref('revenue');
+                const analyticsProductSearch = ref('');
                 
                 const toast = reactive({ show: false, title: '', message: '', type: 'success' });
                 let toastTimer = null;
@@ -646,6 +899,10 @@
                         if (matched) return String(matched.series).trim();
                     }
                     return '';
+                };
+
+                const isOrderPaid = (order) => {
+                    return Boolean(order && order.status && (order.status.includes('收款') || order.status.includes('完成')));
                 };
 
                 const productSeriesList = computed(() => {
@@ -777,6 +1034,223 @@
                 };
 
                 const isOrderExpanded = (order) => expandedOrders.value.includes(order);
+
+                // ================= 報表分析邏輯 =================
+                const analyticsAvailablePlatforms = computed(() => {
+                    const set = new Set();
+                    appConfig.platforms.forEach(p => { if (p.name) set.add(p.name); });
+                    appOrders.value.forEach(o => { if (o.platform) set.add(o.platform); });
+                    return Array.from(set);
+                });
+
+                const analyticsAvailableSeries = computed(() => {
+                    const set = new Set();
+                    productSeriesList.value.forEach(s => set.add(s));
+                    appOrders.value.forEach(o => {
+                        if (Array.isArray(o.items)) {
+                            o.items.forEach(it => {
+                                const s = getItemSeries(it);
+                                if (s) set.add(s);
+                            });
+                        }
+                    });
+                    return Array.from(set);
+                });
+
+                const hasAnalyticsFilter = computed(() => {
+                    return analyticsStatusScope.value !== 'ALL'
+                        || analyticsPlatformFilter.value !== 'ALL'
+                        || analyticsSeriesFilter.value !== 'ALL'
+                        || Boolean(analyticsStartDate.value)
+                        || Boolean(analyticsEndDate.value);
+                });
+
+                const resetAnalyticsFilters = () => {
+                    analyticsStatusScope.value = 'ALL';
+                    analyticsPlatformFilter.value = 'ALL';
+                    analyticsSeriesFilter.value = 'ALL';
+                    analyticsStartDate.value = '';
+                    analyticsEndDate.value = '';
+                };
+
+                const analyticsFilteredOrders = computed(() => {
+                    return appOrders.value.filter(o => {
+                        if (analyticsStatusScope.value === 'PAID' && !isOrderPaid(o)) return false;
+                        if (analyticsPlatformFilter.value !== 'ALL' && (o.platform || '未指定平台') !== analyticsPlatformFilter.value) return false;
+                        const dStr = formatDate(o.date);
+                        if (analyticsStartDate.value && dStr && dStr < analyticsStartDate.value) return false;
+                        if (analyticsEndDate.value && dStr && dStr > analyticsEndDate.value) return false;
+                        if (analyticsSeriesFilter.value !== 'ALL') {
+                            const hasSeries = Array.isArray(o.items) && o.items.some(it => getItemSeries(it) === analyticsSeriesFilter.value);
+                            if (!hasSeries) return false;
+                        }
+                        return true;
+                    });
+                });
+
+                const analyticsProductList = computed(() => {
+                    const map = new Map();
+                    analyticsFilteredOrders.value.forEach(order => {
+                        if (!Array.isArray(order.items)) return;
+                        order.items.forEach(item => {
+                            const s = getItemSeries(item);
+                            if (analyticsSeriesFilter.value !== 'ALL' && s !== analyticsSeriesFilter.value) return;
+                            const name = (item.name || '未命名商品').trim();
+                            const key = `${s}||${name}`;
+                            const qty = Number(item.quantity) || 0;
+                            const rev = (Number(item.unitPrice) || 0) * qty;
+                            if (!map.has(key)) {
+                                map.set(key, { key, series: s, name, quantity: 0, revenue: 0 });
+                            }
+                            const entry = map.get(key);
+                            entry.quantity += qty;
+                            entry.revenue += rev;
+                        });
+                    });
+
+                    const list = Array.from(map.values());
+                    const grandQty = list.reduce((sum, x) => sum + x.quantity, 0);
+                    const grandRev = list.reduce((sum, x) => sum + x.revenue, 0);
+
+                    list.forEach(x => {
+                        x.avgPrice = x.quantity > 0 ? Math.round(x.revenue / x.quantity) : 0;
+                        x.qtyPercent = grandQty > 0 ? Math.round((x.quantity / grandQty) * 1000) / 10 : 0;
+                        x.revenuePercent = grandRev > 0 ? Math.round((x.revenue / grandRev) * 1000) / 10 : 0;
+                    });
+
+                    if (analyticsSortBy.value === 'quantity') {
+                        list.sort((a, b) => (b.quantity - a.quantity) || (b.revenue - a.revenue));
+                    } else {
+                        list.sort((a, b) => (b.revenue - a.revenue) || (b.quantity - a.quantity));
+                    }
+                    return list;
+                });
+
+                const filteredAnalyticsProducts = computed(() => {
+                    const q = analyticsProductSearch.value.trim().toLowerCase();
+                    if (!q) return analyticsProductList.value;
+                    return analyticsProductList.value.filter(it =>
+                        it.name.toLowerCase().includes(q) || (it.series && it.series.toLowerCase().includes(q))
+                    );
+                });
+
+                const filteredAnalyticsTotals = computed(() => {
+                    return filteredAnalyticsProducts.value.reduce((acc, it) => {
+                        acc.quantity += it.quantity;
+                        acc.revenue += it.revenue;
+                        return acc;
+                    }, { quantity: 0, revenue: 0 });
+                });
+
+                const analyticsSummary = computed(() => {
+                    let paidRevenue = 0;
+                    let unpaidRevenue = 0;
+                    let totalQuantity = 0;
+
+                    analyticsFilteredOrders.value.forEach(order => {
+                        let orderRev = 0;
+                        if (Array.isArray(order.items)) {
+                            order.items.forEach(it => {
+                                const s = getItemSeries(it);
+                                if (analyticsSeriesFilter.value !== 'ALL' && s !== analyticsSeriesFilter.value) return;
+                                const q = Number(it.quantity) || 0;
+                                const r = (Number(it.unitPrice) || 0) * q;
+                                totalQuantity += q;
+                                orderRev += r;
+                            });
+                        }
+                        if (analyticsSeriesFilter.value === 'ALL' && order.totalAmount !== undefined && order.totalAmount !== null && !isNaN(Number(order.totalAmount))) {
+                            orderRev = Number(order.totalAmount);
+                        }
+                        if (isOrderPaid(order)) paidRevenue += orderRev;
+                        else unpaidRevenue += orderRev;
+                    });
+
+                    const totalRevenue = paidRevenue + unpaidRevenue;
+                    const orderCount = analyticsFilteredOrders.value.length;
+                    const avgOrderValue = orderCount > 0 ? Math.round(totalRevenue / orderCount) : 0;
+                    const avgItemPrice = totalQuantity > 0 ? Math.round(totalRevenue / totalQuantity) : 0;
+                    const avgItemsPerOrder = orderCount > 0 ? Math.round((totalQuantity / orderCount) * 10) / 10 : 0;
+
+                    return {
+                        paidRevenue,
+                        unpaidRevenue,
+                        totalRevenue,
+                        totalQuantity,
+                        orderCount,
+                        avgOrderValue,
+                        avgItemPrice,
+                        avgItemsPerOrder
+                    };
+                });
+
+                const analyticsSeriesBreakdown = computed(() => {
+                    const map = new Map();
+                    analyticsProductList.value.forEach(it => {
+                        const sName = it.series || '未分類系列';
+                        if (!map.has(sName)) map.set(sName, { name: sName, quantity: 0, revenue: 0 });
+                        const entry = map.get(sName);
+                        entry.quantity += it.quantity;
+                        entry.revenue += it.revenue;
+                    });
+                    const list = Array.from(map.values()).sort((a, b) => b.revenue - a.revenue);
+                    const totalRev = list.reduce((sum, x) => sum + x.revenue, 0);
+                    list.forEach(x => {
+                        x.percent = totalRev > 0 ? Math.round((x.revenue / totalRev) * 1000) / 10 : 0;
+                    });
+                    return list;
+                });
+
+                const analyticsPlatformBreakdown = computed(() => {
+                    const map = new Map();
+                    analyticsFilteredOrders.value.forEach(order => {
+                        const pName = order.platform || '未指定平台';
+                        if (!map.has(pName)) map.set(pName, { name: pName, orderCount: 0, quantity: 0, revenue: 0 });
+                        const entry = map.get(pName);
+                        entry.orderCount += 1;
+                        let orderRev = 0;
+                        if (Array.isArray(order.items)) {
+                            order.items.forEach(it => {
+                                const s = getItemSeries(it);
+                                if (analyticsSeriesFilter.value !== 'ALL' && s !== analyticsSeriesFilter.value) return;
+                                const q = Number(it.quantity) || 0;
+                                entry.quantity += q;
+                                orderRev += (Number(it.unitPrice) || 0) * q;
+                            });
+                        }
+                        if (analyticsSeriesFilter.value === 'ALL' && order.totalAmount !== undefined && !isNaN(Number(order.totalAmount))) {
+                            orderRev = Number(order.totalAmount);
+                        }
+                        entry.revenue += orderRev;
+                    });
+                    const list = Array.from(map.values()).sort((a, b) => b.revenue - a.revenue);
+                    const totalRev = list.reduce((sum, x) => sum + x.revenue, 0);
+                    list.forEach(x => {
+                        x.percent = totalRev > 0 ? Math.round((x.revenue / totalRev) * 1000) / 10 : 0;
+                    });
+                    return list;
+                });
+
+                const exportAnalyticsToExcel = () => {
+                    if (analyticsProductList.value.length === 0) return;
+                    const rows = analyticsProductList.value.map((item, idx) => ({
+                        '排名': idx + 1,
+                        '系列': item.series || '',
+                        '商品名稱': item.name,
+                        '販售數量': item.quantity,
+                        '數量佔比(%)': item.qtyPercent,
+                        '平均單價': item.avgPrice,
+                        '累積販售金額': item.revenue,
+                        '金額佔比(%)': item.revenuePercent
+                    }));
+                    const ws = XLSX.utils.json_to_sheet(rows);
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, '商品銷售報表');
+                    const today = new Date().toISOString().split('T')[0];
+                    XLSX.writeFile(wb, `商品銷售分析報表_${today}.xlsx`);
+                    showToast("匯出成功", "已下載商品銷售分析 Excel 報表。", "success");
+                };
+                // ================================================
 
                 const editModalOpen = ref(false);
                 const editingOrder = reactive({ id: '', date: '', platform: '', status: '', items: [] });
@@ -1148,6 +1622,10 @@
                     isSyncing, apiError, isLoggedIn, loginPassword, login, logout, currentTab, switchTab, mobileMenuOpen, searchQuery, bundleTotalPrice,
                     appConfig, appOrders, newProduct, editingProductId, editingProductForm, startEditProduct, cancelEditProduct, saveEditProduct,
                     productSeriesList, selectedProductSeriesFilter, filteredPresetProducts, getItemSeries,
+                    analyticsStatusScope, analyticsPlatformFilter, analyticsSeriesFilter, analyticsStartDate, analyticsEndDate,
+                    analyticsSortBy, analyticsProductSearch, analyticsAvailablePlatforms, analyticsAvailableSeries,
+                    hasAnalyticsFilter, resetAnalyticsFilters, analyticsProductList, filteredAnalyticsProducts,
+                    filteredAnalyticsTotals, analyticsSummary, analyticsSeriesBreakdown, analyticsPlatformBreakdown, exportAnalyticsToExcel,
                     newPlatform, newStatus, currentOrder, currentItem, saveConfigLocalDraft, handleImageUpload, exportConfigJson, 
                     importProductsFromExcel, reloadConfigFromServer,
                     addProduct, deleteProduct, addPlatform, deletePlatform, addStatus, deleteStatus, 
