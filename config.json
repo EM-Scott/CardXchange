@@ -289,6 +289,7 @@
       "price": 59
     },
     {
+      "barcode": "15982863",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "蒼響",
       "price": 59
@@ -304,6 +305,7 @@
       "price": 59
     },
     {
+      "barcode": "32138863",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "噴火龍",
       "price": 59
@@ -350,31 +352,37 @@
       "price": 59
     },
     {
+      "barcode": "88531163",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "哲爾尼亞斯",
       "price": 59
     },
     {
+      "barcode": "30060863",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "伊裴爾塔爾",
       "price": 59
     },
     {
+      "barcode": "45326563",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "基格爾德",
       "price": 59
     },
     {
+      "barcode": "21126263",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "雷吉奇卡斯",
       "price": 59
     },
     {
+      "barcode": "80407863",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "洛奇亞",
       "price": 59
     },
     {
+      "barcode": "13501263",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "鳳王",
       "price": 59
@@ -385,6 +393,7 @@
       "price": 59
     },
     {
+      "barcode": "53967563",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "堵攔熊",
       "price": 59
