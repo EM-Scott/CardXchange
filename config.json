@@ -5,44 +5,44 @@
   "products": [
     {
       "id": 1795577944530,
-      "series": "MEZASTAR 星辰 第一彈",
-      "name": "全套",
+      "series": "MEZASTAR 星辰 一彈",
+      "name": "六星全套",
       "price": 1500
     },
     {
       "id": 1795577944531,
-      "series": "MEZASTAR 星辰 第二彈",
-      "name": "全套",
+      "series": "MEZASTAR 星辰 二彈",
+      "name": "六星全套",
       "price": 1500
     },
     {
       "id": 1795577944532,
-      "series": "MEZASTAR 星辰 第三彈",
-      "name": "全套",
+      "series": "MEZASTAR 星辰 三彈",
+      "name": "六星全套",
       "price": 1500
     },
     {
       "id": 1795577944533,
-      "series": "MEZASTAR 星辰 第四彈",
-      "name": "全套",
+      "series": "MEZASTAR 星辰 四彈",
+      "name": "六星全套",
       "price": 1500
     },
     {
       "id": 1795577944534,
       "series": "MEZASTAR 銀河 第一彈",
-      "name": "全套",
+      "name": "六星全套",
       "price": 1500
     },
     {
       "id": 1795577944535,
       "series": "MEZASTAR 銀河 第二彈",
-      "name": "全套",
+      "name": "六星全套",
       "price": 1500
     },
     {
       "id": 1795577944536,
       "series": "MEZASTAR 銀河 第三彈",
-      "name": "全套",
+      "name": "六星全套",
       "price": 1500
     },
     {
@@ -464,6 +464,24 @@
       "series": "MEZASTAR 銀河 第三彈",
       "name": "堵攔熊",
       "price": 59
+    },
+    {
+      "id": 1796114463782,
+      "series": "經典卡",
+      "name": "索爾迦雷歐",
+      "price": 48
+    },
+    {
+      "id": 1796114481806,
+      "series": "經典卡",
+      "name": "露奈雅拉",
+      "price": 48
+    },
+    {
+      "id": 1796114821648,
+      "series": "經典卡套組",
+      "name": "夢幻、蒼響、藏馬然特",
+      "price": 245
     }
   ],
   "platforms": [
@@ -474,6 +492,10 @@
     {
       "id": 1794206478950,
       "name": "旋轉拍賣"
+    },
+    {
+      "id": 1796180331102,
+      "name": "卡比神獸"
     }
   ],
   "statuses": [
