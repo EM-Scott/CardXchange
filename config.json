@@ -4,11 +4,6 @@
   "cloudApiUrl": "https://script.google.com/macros/s/AKfycbzez4caZkxaVZq38IlkqgTQUAZe0JzWZ66Vx0OpcyenUSHoxew_WO-F7hF6EXGWNYQS/exec",
   "products": [
     {
-      "series": "經典卡",
-      "name": "酋雷姆",
-      "price": 48
-    },
-    {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "六星全套",
       "price": 1500
@@ -129,11 +124,13 @@
       "price": 59
     },
     {
+      "barcode": "13204863",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "萊希拉姆",
       "price": 59
     },
     {
+      "barcode": "21772363",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "捷克羅姆",
       "price": 59
@@ -194,21 +191,25 @@
       "price": 59
     },
     {
+      "barcode": "44391163",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "帝牙盧卡",
       "price": 59
     },
     {
+      "barcode": "44279563",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "帕路奇亞",
       "price": 59
     },
     {
+      "barcode": "34384363",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "哲爾尼亞斯",
       "price": 59
     },
     {
+      "barcode": "61364863",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "伊裴爾塔爾",
       "price": 59
@@ -229,11 +230,13 @@
       "price": 59
     },
     {
+      "barcode": "92902563",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "焰白酋雷姆",
       "price": 59
     },
     {
+      "barcode": "99630563",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "闇黑酋雷姆",
       "price": 59
@@ -413,6 +416,11 @@
     {
       "series": "經典卡",
       "name": "露奈雅拉",
+      "price": 48
+    },
+    {
+      "series": "經典卡",
+      "name": "酋雷姆",
       "price": 48
     },
     {
