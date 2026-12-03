@@ -4,24 +4,6 @@
   "cloudApiUrl": "https://script.google.com/macros/s/AKfycbzez4caZkxaVZq38IlkqgTQUAZe0JzWZ66Vx0OpcyenUSHoxew_WO-F7hF6EXGWNYQS/exec",
   "products": [
     {
-      "barcode": "28683663",
-      "series": "經典卡",
-      "name": "酋雷姆",
-      "price": 59
-    },
-    {
-      "barcode": "41486763",
-      "series": "經典卡",
-      "name": "萊希拉姆",
-      "price": 59
-    },
-    {
-      "barcode": "84956563",
-      "series": "經典卡",
-      "name": "捷克羅姆",
-      "price": 43
-    },
-    {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "六星全套",
       "price": 1500
@@ -445,9 +427,22 @@
       "price": 48
     },
     {
+      "barcode": "28683663",
       "series": "經典卡",
       "name": "酋雷姆",
       "price": 48
+    },
+    {
+      "barcode": "41486763",
+      "series": "經典卡",
+      "name": "萊希拉姆",
+      "price": 59
+    },
+    {
+      "barcode": "84956563",
+      "series": "經典卡",
+      "name": "捷克羅姆",
+      "price": 43
     },
     {
       "series": "經典卡套組",
