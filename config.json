@@ -4,6 +4,11 @@
   "cloudApiUrl": "https://script.google.com/macros/s/AKfycbzez4caZkxaVZq38IlkqgTQUAZe0JzWZ66Vx0OpcyenUSHoxew_WO-F7hF6EXGWNYQS/exec",
   "products": [
     {
+      "series": "經典卡",
+      "name": "酋雷姆",
+      "price": 48
+    },
+    {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "六星全套",
       "price": 1500
