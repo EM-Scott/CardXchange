@@ -161,6 +161,7 @@
       "price": 59
     },
     {
+      "barcode": "99974763",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "甲賀忍蛙",
       "price": 59
@@ -171,6 +172,7 @@
       "price": 59
     },
     {
+      "barcode": "80379363",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "無極汰那",
       "price": 59
@@ -186,6 +188,7 @@
       "price": 59
     },
     {
+      "barcode": "50565363",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "基格爾德",
       "price": 59
@@ -215,11 +218,13 @@
       "price": 59
     },
     {
+      "barcode": "79778763",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "白馬蕾冠王 （騎白馬的樣子）",
       "price": 59
     },
     {
+      "barcode": "63311463",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "黑馬蕾冠王 （騎白馬的樣子）",
       "price": 59
@@ -271,16 +276,19 @@
       "price": 59
     },
     {
+      "barcode": "65909463",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "雷公",
       "price": 59
     },
     {
+      "barcode": "27430763",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "炎帝",
       "price": 59
     },
     {
+      "barcode": "47348363",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "水君",
       "price": 59
@@ -308,11 +316,13 @@
       "price": 59
     },
     {
+      "barcode": "28708263",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "藏瑪然特",
       "price": 59
     },
     {
+      "barcode": "00817763",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "鋁鋼龍",
       "price": 59
@@ -324,16 +334,19 @@
       "price": 59
     },
     {
+      "barcode": "32347363",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "薩戮德",
       "price": 59
     },
     {
+      "barcode": "95702063",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "路卡利歐",
       "price": 59
     },
     {
+      "barcode": "55424263",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "烈空坐",
       "price": 59
@@ -351,6 +364,7 @@
       "price": 59
     },
     {
+      "barcode": "88160263",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "四顎針龍",
       "price": 59
