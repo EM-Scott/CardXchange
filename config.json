@@ -4,6 +4,24 @@
   "cloudApiUrl": "https://script.google.com/macros/s/AKfycbzez4caZkxaVZq38IlkqgTQUAZe0JzWZ66Vx0OpcyenUSHoxew_WO-F7hF6EXGWNYQS/exec",
   "products": [
     {
+      "barcode": "28683663",
+      "series": "經典卡",
+      "name": "酋雷姆",
+      "price": 59
+    },
+    {
+      "barcode": "41486763",
+      "series": "經典卡",
+      "name": "萊希拉姆",
+      "price": 59
+    },
+    {
+      "barcode": "84956563",
+      "series": "經典卡",
+      "name": "捷克羅姆",
+      "price": 43
+    },
+    {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "六星全套",
       "price": 1500
@@ -247,21 +265,25 @@
       "price": 59
     },
     {
+      "barcode": "83262463",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "轟擂金剛猩",
       "price": 59
     },
     {
+      "barcode": "91457663",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "閃焰王牌",
       "price": 59
     },
     {
+      "barcode": "21272163",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "千面避役",
       "price": 59
     },
     {
+      "barcode": "87078363",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "皮卡丘",
       "price": 59
@@ -292,6 +314,7 @@
       "price": 59
     },
     {
+      "barcode": "60392063",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "洗翠索羅亞克",
       "price": 59
@@ -334,11 +357,13 @@
       "price": 59
     },
     {
+      "barcode": "32323063",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "拉帝亞斯",
       "price": 59
     },
     {
+      "barcode": "58010663",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "拉帝歐斯",
       "price": 59
@@ -409,6 +434,7 @@
       "price": 59
     },
     {
+      "barcode": "74863363",
       "series": "經典卡",
       "name": "索爾迦雷歐",
       "price": 48
