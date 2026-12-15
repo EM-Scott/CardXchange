@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         [v-cloak] { display: none !important; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -43,13 +44,12 @@
                         🍜 大哥的泡麵升級計劃 🔥 卡牌銷售與生活費看板
                     </h1>
                     <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-                        每賣出一張卡，今晚的泡麵就多一顆蛋 🥚 朝豪華和牛鍋邁進！
+                        每賣出一張卡，今晚的泡麵就多一顆蛋 🥚
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-end md:self-center shrink-0">
-                <!-- 雲端連線狀態指示燈 -->
                 <span v-if="isLoading" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1.5 rounded-full font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-rotate fa-spin"></i>
                     <span>同步雲端中...</span>
@@ -63,7 +63,7 @@
                     <span>離線快取資料</span>
                 </span>
 
-                <button @click="loadAllData(true)" :disabled="isLoading"
+                <button @click="loadAllData()" :disabled="isLoading"
                     class="px-3.5 py-1.5 rounded-full bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-600">
                     <i class="fa-solid fa-arrows-rotate" :class="{ 'fa-spin': isLoading }"></i>
                     <span>重新整理</span>
@@ -71,13 +71,13 @@
             </div>
         </header>
 
-        <!-- 連線異常提示條（僅在抓不到雲端時顯示） -->
+        <!-- 連線異常提示條 -->
         <div v-if="syncErrorMsg && !isLoading" class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-start sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-circle-info text-amber-600 text-base shrink-0"></i>
                 <span>{{ syncErrorMsg }}</span>
             </div>
-            <button @click="loadAllData(true)" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0 hover:bg-amber-700">
+            <button @click="loadAllData()" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0 hover:bg-amber-700">
                 重試連線
             </button>
         </div>
@@ -85,7 +85,6 @@
         <!-- ==================== 生活費達成進度卡片 ==================== -->
         <section class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-7">
             <div class="flex flex-col lg:flex-row gap-6 items-center">
-                <!-- 目標圖片（若有設定 targetImage 才顯示） -->
                 <div v-if="appConfig.targetImage" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-amber-200 bg-slate-50 shrink-0 shadow-sm">
                     <img :src="appConfig.targetImage" alt="生活費目標" class="w-full h-full object-cover">
                 </div>
@@ -107,19 +106,17 @@
                                 距離達成還差 <strong class="text-slate-700">NT$ {{ remainingAmount.toLocaleString() }}</strong>
                             </p>
                             <p v-else class="text-xs text-emerald-600 font-extrabold">
-                                🎉 恭喜大哥生活費達標，今晚直接升級頂級和牛拉麵！
+                                🎉 恭喜大哥生活費達標！
                             </p>
                         </div>
                     </div>
 
-                    <!-- 動態進度條 -->
                     <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden p-1 border border-slate-200/80">
                         <div class="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-500 transition-all duration-700 relative overflow-hidden progress-shimmer"
                              :style="{ width: Math.min(100, progressPercent) + '%' }">
                         </div>
                     </div>
 
-                    <!-- 泡麵升級里程碑刻度 -->
                     <div class="grid grid-cols-4 gap-2 text-[11px] sm:text-xs pt-1">
                         <div :class="progressPercent >= 0 ? 'text-amber-700 font-bold' : 'text-slate-400'">
                             🍜 0% 陽春清湯麵
@@ -193,8 +190,221 @@
             </div>
         </section>
 
+        <!-- ==================== 報表 5：即時訂單處理狀態看板 ==================== -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-box-open text-indigo-600"></i>
+                    <span>📦 即時訂單處理進度看板</span>
+                </h2>
+                <span class="text-xs text-slate-400">點擊卡片可快速篩選下方明細</span>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <button v-for="box in orderStatusBoard" :key="box.key" type="button"
+                    @click="toggleStatusFilterFromBoard(box.filterValue)"
+                    :class="[
+                        box.bgClass,
+                        statusFilter !== 'ALL' && statusFilter === box.filterValue ? 'ring-2 ring-offset-2 ring-blue-500' : ''
+                    ]"
+                    class="p-4 rounded-2xl border text-left transition hover:shadow-md flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-extrabold opacity-80">{{ box.label }}</div>
+                        <div class="text-2xl font-black mt-1">
+                            {{ box.count }} <span class="text-xs font-bold opacity-75">筆</span>
+                        </div>
+                        <div class="text-[11px] opacity-75 mt-0.5">{{ box.desc }}</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/70 flex items-center justify-center text-lg shrink-0">
+                        <i :class="box.icon"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 報表 2 & 報表 1：生活費回血趨勢圖 + 熱門卡匣 TOP 10 ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 報表 2：每日 / 每月生活費回血趨勢圖 (佔 6 欄) -->
+            <div class="lg:col-span-6 bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                            <span>📈 生活費回血趨勢圖</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">長條為當期入帳與待收金額，折線為累積達成率</p>
+                    </div>
+
+                    <div class="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-50 text-xs font-bold">
+                        <button type="button" @click="trendGranularity = 'daily'"
+                            :class="trendGranularity === 'daily' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                            class="px-3 py-1.5 rounded-lg transition">
+                            近 14 日
+                        </button>
+                        <button type="button" @click="trendGranularity = 'monthly'"
+                            :class="trendGranularity === 'monthly' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                            class="px-3 py-1.5 rounded-lg transition">
+                            按月份
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-72 sm:h-96 my-auto">
+                    <canvas v-show="trendChartData.labels.length > 0" ref="trendCanvasRef"></canvas>
+                    <div v-if="trendChartData.labels.length === 0" class="w-full h-full flex items-center justify-center text-xs text-slate-400">
+                        尚無足夠的日期訂單資料可繪製趨勢圖
+                    </div>
+                </div>
+            </div>
+
+            <!-- 報表 1：熱門贊助卡匣 TOP 10 排行榜 (佔 6 欄，含系列篩選) -->
+            <div class="lg:col-span-6 bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-500"></i>
+                                <span>🏆 熱門贊助卡匣 TOP 10</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">最受訓練家歡迎的人氣加蛋功臣</p>
+                        </div>
+
+                        <select v-model="topSeriesFilter"
+                            class="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-700 outline-none focus:border-amber-500 max-w-[180px]">
+                            <option value="ALL">全部系列</option>
+                            <option v-for="sr in availableSeries" :key="sr" :value="sr">{{ sr }}</option>
+                        </select>
+                    </div>
+
+                    <div v-if="topTenItems.length > 0" class="space-y-2.5">
+                        <div v-for="(item, idx) in topTenItems" :key="item.key" class="space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span v-if="idx === 0" class="w-5 h-5 rounded-full bg-amber-400 text-white font-black flex items-center justify-center text-[11px] shrink-0 shadow-sm">1</span>
+                                    <span v-else-if="idx === 1" class="w-5 h-5 rounded-full bg-slate-400 text-white font-black flex items-center justify-center text-[11px] shrink-0 shadow-sm">2</span>
+                                    <span v-else-if="idx === 2" class="w-5 h-5 rounded-full bg-orange-400 text-white font-black flex items-center justify-center text-[11px] shrink-0 shadow-sm">3</span>
+                                    <span v-else class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-[11px] shrink-0">{{ idx + 1 }}</span>
+
+                                    <span v-if="item.series && topSeriesFilter === 'ALL'" class="text-[10px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded shrink-0">
+                                        {{ item.series }}
+                                    </span>
+                                    <span class="font-bold text-slate-800 truncate" :title="item.name">{{ item.name }}</span>
+                                </div>
+
+                                <div class="shrink-0 text-right font-mono">
+                                    <span class="font-black text-blue-600">{{ item.quantity }} 件</span>
+                                    <span v-if="item.revenue > 0" class="text-[11px] text-slate-400 ml-1">(${{ item.revenue.toLocaleString() }})</span>
+                                </div>
+                            </div>
+
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500"
+                                     :class="idx === 0 ? 'bg-amber-400' : (idx === 1 ? 'bg-slate-400' : (idx === 2 ? 'bg-orange-400' : 'bg-blue-400'))"
+                                     :style="{ width: item.barPercent + '%' }">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="py-16 text-center text-xs text-slate-400">
+                        此系列尚無商品銷售統計資料
+                    </div>
+                </div>
+
+                <div v-if="topTenItems.length > 0" class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex justify-between items-center">
+                    <span>{{ topSeriesFilter === 'ALL' ? '統計範圍：全部系列' : '篩選系列：' + topSeriesFilter }}</span>
+                    <span>共 {{ uniqueProductCount }} 款不同卡匣</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 報表 3 & 報表 4：各彈別系列貢獻佔比 + 各交易平台分布 ==================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 報表 3：各彈別 / 系列貢獻佔比 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-purple-600"></i>
+                            <span>🎴 各彈別 / 系列貢獻佔比</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">各彈卡匣對生活費的營收與數量貢獻度</p>
+                    </div>
+                </div>
+
+                <div v-if="seriesBreakdown.length > 0" class="space-y-3.5 max-h-64 overflow-y-auto pr-1">
+                    <div v-for="sr in seriesBreakdown" :key="sr.name" class="space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-700">
+                                {{ sr.name }}
+                                <span class="text-slate-400 font-normal">({{ sr.quantity }} 件)</span>
+                            </span>
+                            <span class="font-extrabold text-purple-700">
+                                NT$ {{ sr.revenue.toLocaleString() }}
+                                <span class="text-slate-400 font-normal">({{ sr.percent }}%)</span>
+                            </span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full transition-all duration-500"
+                                 :style="{ width: sr.percent + '%' }">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="py-12 text-center text-xs text-slate-400">
+                    尚無系列分類資料
+                </div>
+            </div>
+
+            <!-- 報表 4：各交易平台使用分布 -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-store text-indigo-600"></i>
+                                <span>🏪 各交易平台使用分布</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">訓練家們最常使用的下單管道統計</p>
+                        </div>
+                    </div>
+
+                    <div v-if="platformBreakdown.length > 0" class="space-y-3.5 max-h-60 overflow-y-auto pr-1">
+                        <div v-for="pl in platformBreakdown" :key="pl.name" class="space-y-1">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                                    <span>{{ pl.name }}</span>
+                                    <span class="text-[11px] text-slate-400 font-normal">({{ pl.orderCount }} 筆)</span>
+                                    <span v-if="pl.isLowFee" class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">
+                                        低手續費加蛋首選 🥚
+                                    </span>
+                                </span>
+                                <span class="font-extrabold text-indigo-700">
+                                    NT$ {{ pl.revenue.toLocaleString() }}
+                                    <span class="text-slate-400 font-normal">({{ pl.percent }}%)</span>
+                                </span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500"
+                                     :class="pl.isLowFee ? 'bg-gradient-to-r from-emerald-400 to-teal-500' : 'bg-gradient-to-r from-indigo-500 to-blue-500'"
+                                     :style="{ width: pl.percent + '%' }">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="py-12 text-center text-xs text-slate-400">
+                        尚無交易平台統計資料
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-egg text-amber-500"></i>
+                    <span>小提示：選擇賣貨便或面交免高額抽成，能讓大哥的泡麵多加一顆蛋！</span>
+                </div>
+            </div>
+        </section>
+
         <!-- ==================== 銷售明細與進度查詢 ==================== -->
-        <section class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <section id="orders-detail-section" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 pb-3 border-b border-slate-100">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
@@ -204,7 +414,6 @@
                     </h2>
                 </div>
 
-                <!-- 篩選與搜尋列 -->
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                     <select v-model="statusFilter" class="px-3 py-2 text-xs font-bold border border-slate-200 rounded-xl bg-slate-50 outline-none focus:border-blue-500">
                         <option value="ALL">全部狀態 ({{ orders.length }})</option>
@@ -228,7 +437,6 @@
                 </div>
             </div>
 
-            <!-- 訂單表格 -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm min-w-[680px]">
                     <thead>
@@ -240,7 +448,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="(order, idx) in paginatedOrders" :key="order.id || ('ord-' + idx)" class="border-b hover:bg-slate-50/80 align-top">
+                        <tr v-for="(order, idx) in paginatedOrders" :key="getOrderKey(order, idx)" class="border-b hover:bg-slate-50/80 align-top">
                             <td class="p-3">
                                 <div class="font-bold text-slate-800 break-all text-xs sm:text-sm">{{ order.id || '未編號' }}</div>
                                 <div class="text-xs text-slate-400 mt-0.5">{{ formatDate(order.date) }}</div>
@@ -258,7 +466,8 @@
 
                             <td class="p-3">
                                 <div v-if="order.items && order.items.length > 0" class="space-y-1">
-                                    <div v-for="(it, iIdx) in order.items" :key="iIdx" class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70">
+                                    <div v-for="(it, iIdx) in getVisibleOrderItems(order, idx)" :key="iIdx"
+                                        class="flex items-center justify-between gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70">
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <span v-if="getItemSeries(it)" class="text-[10px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">
                                                 {{ getItemSeries(it) }}
@@ -269,6 +478,20 @@
                                             <span v-if="Number(it.unitPrice) > 0">${{ it.unitPrice }} × </span><strong class="text-blue-600">{{ it.quantity }}</strong>
                                         </div>
                                     </div>
+
+                                    <!-- 超過 3 筆商品時的展開 / 收合按鈕 -->
+                                    <button v-if="order.items.length > 3" type="button"
+                                        @click="toggleOrderItemsExpand(order, idx)"
+                                        class="w-full mt-1 py-1 px-2.5 rounded-lg text-[11px] font-bold text-blue-600 bg-blue-50/70 hover:bg-blue-100/80 border border-blue-200/60 transition flex items-center justify-center gap-1.5">
+                                        <template v-if="!isOrderItemsExpanded(order, idx)">
+                                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                            <span>展開其餘 {{ order.items.length - 3 }} 項明細（共 {{ order.items.length }} 項）</span>
+                                        </template>
+                                        <template v-else>
+                                            <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                                            <span>收合商品明細</span>
+                                        </template>
+                                    </button>
                                 </div>
                                 <span v-else class="text-xs text-slate-400 italic">無明細資料</span>
                             </td>
@@ -293,7 +516,6 @@
                 </table>
             </div>
 
-            <!-- 分頁控制 -->
             <div v-if="filteredOrders.length > 0" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-600">
                 <div>
                     顯示第 <strong>{{ pageRangeStart }}</strong> - <strong>{{ pageRangeEnd }}</strong> 筆，共 <strong>{{ filteredOrders.length }}</strong> 筆
@@ -328,7 +550,7 @@
     </div>
 
     <script>
-        const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+        const { createApp, ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } = Vue;
 
         const fetchWithTimeout = async (url, options = {}, timeout = 15000) => {
             const controller = new AbortController();
@@ -350,7 +572,7 @@
         createApp({
             setup() {
                 const isLoading = ref(false);
-                const dataSourceStatus = ref('live'); // 'live' | 'cache'
+                const dataSourceStatus = ref('live');
                 const syncErrorMsg = ref('');
 
                 const appConfig = reactive({
@@ -367,6 +589,16 @@
                 const searchQuery = ref('');
                 const pageSize = 15;
                 const currentPage = ref(1);
+
+                // 紀錄哪些訂單的商品明細已展開
+                const expandedOrderMap = reactive({});
+
+                // TOP 10 系列篩選
+                const topSeriesFilter = ref('ALL');
+
+                const trendGranularity = ref('daily');
+                const trendCanvasRef = ref(null);
+                let trendChartInstance = null;
 
                 const resolvedApiUrl = computed(() => {
                     return (appConfig.cloudApiUrl || appConfig.apiUrl || appConfig.scriptUrl || appConfig.gasUrl || appConfig.url || '').trim();
@@ -412,6 +644,17 @@
                     return { title: '🍜 陽春清湯泡麵（急需贊助加蛋）' };
                 });
 
+                const formatDate = (dateStr) => {
+                    if (!dateStr) return '';
+                    try {
+                        const d = new Date(dateStr);
+                        if (isNaN(d.getTime())) return String(dateStr).trim();
+                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    } catch (e) {
+                        return String(dateStr).trim();
+                    }
+                };
+
                 const getItemSeries = (item) => {
                     if (!item) return '';
                     if (item.series && String(item.series).trim()) return String(item.series).trim();
@@ -420,6 +663,28 @@
                         if (matched) return String(matched.series).trim();
                     }
                     return '';
+                };
+
+                // 訂單展開／收合邏輯（預設顯示前 3 筆）
+                const getOrderKey = (order, idx) => {
+                    return order && order.id ? `id_${order.id}` : `page_${currentPage.value}_idx_${idx}`;
+                };
+
+                const isOrderItemsExpanded = (order, idx) => {
+                    return Boolean(expandedOrderMap[getOrderKey(order, idx)]);
+                };
+
+                const toggleOrderItemsExpand = (order, idx) => {
+                    const key = getOrderKey(order, idx);
+                    expandedOrderMap[key] = !expandedOrderMap[key];
+                };
+
+                const getVisibleOrderItems = (order, idx) => {
+                    if (!order || !Array.isArray(order.items)) return [];
+                    if (order.items.length <= 3 || isOrderItemsExpanded(order, idx)) {
+                        return order.items;
+                    }
+                    return order.items.slice(0, 3);
                 };
 
                 const availableStatuses = computed(() => {
@@ -447,6 +712,335 @@
                     return Array.from(set);
                 });
 
+                // ================= 報表 5：即時訂單處理狀態看板 =================
+                const orderStatusBoard = computed(() => {
+                    const groups = [
+                        {
+                            key: 'new',
+                            label: '新訂單待確認',
+                            desc: '剛成立準備備貨',
+                            icon: 'fa-solid fa-bell text-pink-600',
+                            bgClass: 'bg-pink-50/70 border-pink-200 text-pink-900',
+                            match: s => s.includes('新'),
+                            count: 0,
+                            matchedNames: new Set()
+                        },
+                        {
+                            key: 'packing',
+                            label: '處理中 / 打包中',
+                            desc: '正在細心包裝保護',
+                            icon: 'fa-solid fa-box-archive text-amber-600',
+                            bgClass: 'bg-amber-50/70 border-amber-200 text-amber-900',
+                            match: s => s.includes('打包') || s.includes('處理'),
+                            count: 0,
+                            matchedNames: new Set()
+                        },
+                        {
+                            key: 'shipped',
+                            label: '已出貨 / 運送中',
+                            desc: '已寄出等待取件',
+                            icon: 'fa-solid fa-truck-fast text-blue-600',
+                            bgClass: 'bg-blue-50/70 border-blue-200 text-blue-900',
+                            match: s => s.includes('出貨') || s.includes('寄出'),
+                            count: 0,
+                            matchedNames: new Set()
+                        },
+                        {
+                            key: 'completed',
+                            label: '已收款完成',
+                            desc: '順利入帳加蛋成功',
+                            icon: 'fa-solid fa-circle-check text-emerald-600',
+                            bgClass: 'bg-emerald-50/70 border-emerald-200 text-emerald-900',
+                            match: s => s.includes('收款') || s.includes('完成'),
+                            count: 0,
+                            matchedNames: new Set()
+                        }
+                    ];
+
+                    orders.value.forEach(o => {
+                        const st = String(o.status || '').trim();
+                        const target = groups.find(g => g.match(st)) || groups[1];
+                        target.count += 1;
+                        if (st) target.matchedNames.add(st);
+                    });
+
+                    return groups.map(g => ({
+                        ...g,
+                        filterValue: Array.from(g.matchedNames)[0] || ''
+                    }));
+                });
+
+                const toggleStatusFilterFromBoard = (val) => {
+                    if (!val) return;
+                    statusFilter.value = (statusFilter.value === val) ? 'ALL' : val;
+                };
+
+                // ================= 報表 1：熱門贊助卡匣 TOP 10 (支援系列篩選) =================
+                const filteredProductRanking = computed(() => {
+                    const map = new Map();
+                    orders.value.forEach(o => {
+                        if (!Array.isArray(o.items)) return;
+                        o.items.forEach(it => {
+                            const name = String(it.name || '').trim();
+                            if (!name) return;
+                            const series = getItemSeries(it);
+                            if (topSeriesFilter.value !== 'ALL' && series !== topSeriesFilter.value) return;
+
+                            const key = `${series}||${name}`;
+                            const qty = Number(it.quantity) || 0;
+                            const rev = (Number(it.unitPrice) || 0) * qty;
+                            if (!map.has(key)) {
+                                map.set(key, { key, series, name, quantity: 0, revenue: 0 });
+                            }
+                            const entry = map.get(key);
+                            entry.quantity += qty;
+                            entry.revenue += rev;
+                        });
+                    });
+
+                    const list = Array.from(map.values()).sort((a, b) => (b.quantity - a.quantity) || (b.revenue - a.revenue));
+                    const maxQty = list.length > 0 ? Math.max(1, list[0].quantity) : 1;
+                    list.forEach(x => {
+                        x.barPercent = Math.round((x.quantity / maxQty) * 100);
+                    });
+                    return list;
+                });
+
+                const topTenItems = computed(() => filteredProductRanking.value.slice(0, 10));
+                const uniqueProductCount = computed(() => filteredProductRanking.value.length);
+
+                // ================= 報表 3：各彈別 / 系列貢獻佔比 =================
+                const seriesBreakdown = computed(() => {
+                    const map = new Map();
+                    orders.value.forEach(o => {
+                        if (!Array.isArray(o.items)) return;
+                        o.items.forEach(it => {
+                            const sName = getItemSeries(it) || '其他周邊 / 未分類';
+                            const qty = Number(it.quantity) || 0;
+                            const rev = (Number(it.unitPrice) || 0) * qty;
+                            if (!map.has(sName)) {
+                                map.set(sName, { name: sName, quantity: 0, revenue: 0 });
+                            }
+                            const entry = map.get(sName);
+                            entry.quantity += qty;
+                            entry.revenue += rev;
+                        });
+                    });
+
+                    const list = Array.from(map.values()).sort((a, b) => (b.revenue - a.revenue) || (b.quantity - a.quantity));
+                    const totalRev = list.reduce((sum, x) => sum + x.revenue, 0);
+                    const totalQty = list.reduce((sum, x) => sum + x.quantity, 0);
+
+                    list.forEach(x => {
+                        if (totalRev > 0) {
+                            x.percent = Math.round((x.revenue / totalRev) * 1000) / 10;
+                        } else if (totalQty > 0) {
+                            x.percent = Math.round((x.quantity / totalQty) * 1000) / 10;
+                        } else {
+                            x.percent = 0;
+                        }
+                    });
+                    return list;
+                });
+
+                // ================= 報表 4：各交易平台使用分布 =================
+                const platformBreakdown = computed(() => {
+                    const map = new Map();
+                    orders.value.forEach(o => {
+                        const pName = String(o.platform || '').trim() || '其他管道';
+                        const rev = Number(o.totalAmount) || 0;
+                        if (!map.has(pName)) {
+                            map.set(pName, {
+                                name: pName,
+                                orderCount: 0,
+                                revenue: 0,
+                                isLowFee: pName.includes('賣貨便') || pName.includes('面交') || pName.includes('好賣')
+                            });
+                        }
+                        const entry = map.get(pName);
+                        entry.orderCount += 1;
+                        entry.revenue += rev;
+                    });
+
+                    const list = Array.from(map.values()).sort((a, b) => (b.revenue - a.revenue) || (b.orderCount - a.orderCount));
+                    const totalRev = list.reduce((sum, x) => sum + x.revenue, 0);
+                    const totalCnt = list.reduce((sum, x) => sum + x.orderCount, 0);
+
+                    list.forEach(x => {
+                        if (totalRev > 0) {
+                            x.percent = Math.round((x.revenue / totalRev) * 1000) / 10;
+                        } else if (totalCnt > 0) {
+                            x.percent = Math.round((x.orderCount / totalCnt) * 1000) / 10;
+                        } else {
+                            x.percent = 0;
+                        }
+                    });
+                    return list;
+                });
+
+                // ================= 報表 2：每日 / 每月生活費回血趨勢圖 =================
+                const trendChartData = computed(() => {
+                    const bucketMap = new Map();
+                    const sorted = [...orders.value]
+                        .filter(o => formatDate(o.date))
+                        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                    sorted.forEach(o => {
+                        const dStr = formatDate(o.date);
+                        if (!dStr) return;
+                        const key = trendGranularity.value === 'monthly' ? dStr.slice(0, 7) : dStr;
+                        if (!bucketMap.has(key)) {
+                            bucketMap.set(key, { label: key, paid: 0, pending: 0 });
+                        }
+                        const b = bucketMap.get(key);
+                        const amt = Number(o.totalAmount) || 0;
+                        if (isOrderPaid(o)) b.paid += amt;
+                        else b.pending += amt;
+                    });
+
+                    let entries = Array.from(bucketMap.values()).sort((a, b) => a.label.localeCompare(b.label));
+
+                    let priorPaidSum = 0;
+                    if (trendGranularity.value === 'daily' && entries.length > 14) {
+                        const skipped = entries.slice(0, entries.length - 14);
+                        priorPaidSum = skipped.reduce((s, x) => s + x.paid, 0);
+                        entries = entries.slice(entries.length - 14);
+                    }
+
+                    let runningPaid = priorPaidSum;
+                    const labels = [];
+                    const paidSeries = [];
+                    const pendingSeries = [];
+                    const cumulativePercentSeries = [];
+
+                    entries.forEach(e => {
+                        runningPaid += e.paid;
+                        labels.push(trendGranularity.value === 'daily' ? e.label.slice(5) : e.label);
+                        paidSeries.push(e.paid);
+                        pendingSeries.push(e.pending);
+                        cumulativePercentSeries.push(Math.round((runningPaid / targetAmount.value) * 1000) / 10);
+                    });
+
+                    return { labels, paidSeries, pendingSeries, cumulativePercentSeries };
+                });
+
+                const renderTrendChart = async () => {
+                    await nextTick();
+                    if (!trendCanvasRef.value || typeof Chart === 'undefined') return;
+
+                    if (trendChartInstance) {
+                        trendChartInstance.destroy();
+                        trendChartInstance = null;
+                    }
+
+                    const { labels, paidSeries, pendingSeries, cumulativePercentSeries } = trendChartData.value;
+                    if (labels.length === 0) return;
+
+                    const ctx = trendCanvasRef.value.getContext('2d');
+                    trendChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [
+                                {
+                                    type: 'line',
+                                    label: '累積達成率 (%)',
+                                    data: cumulativePercentSeries,
+                                    borderColor: '#f59e0b',
+                                    backgroundColor: '#f59e0b',
+                                    borderWidth: 2.5,
+                                    pointRadius: 3.5,
+                                    pointHoverRadius: 5,
+                                    tension: 0.3,
+                                    yAxisID: 'y1',
+                                    order: 0
+                                },
+                                {
+                                    type: 'bar',
+                                    label: '已收款入帳 (NT$)',
+                                    data: paidSeries,
+                                    backgroundColor: '#10b981',
+                                    borderRadius: 4,
+                                    stack: 'revenue',
+                                    yAxisID: 'y',
+                                    order: 1
+                                },
+                                {
+                                    type: 'bar',
+                                    label: '運送中/待收款 (NT$)',
+                                    data: pendingSeries,
+                                    backgroundColor: '#fcd34d',
+                                    borderRadius: 4,
+                                    stack: 'revenue',
+                                    yAxisID: 'y',
+                                    order: 2
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        boxWidth: 12,
+                                        font: { size: 11, weight: 'bold' }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (context) => {
+                                            const val = context.parsed.y;
+                                            if (context.dataset.yAxisID === 'y1') {
+                                                return ` ${context.dataset.label}: ${val}%`;
+                                            }
+                                            return ` ${context.dataset.label}: NT$ ${val.toLocaleString()}`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: true,
+                                    grid: { display: false },
+                                    ticks: { font: { size: 11 } }
+                                },
+                                y: {
+                                    stacked: true,
+                                    position: 'left',
+                                    beginAtZero: true,
+                                    ticks: {
+                                        font: { size: 10 },
+                                        callback: v => '$' + v.toLocaleString()
+                                    },
+                                    grid: { color: '#f1f5f9' }
+                                },
+                                y1: {
+                                    position: 'right',
+                                    beginAtZero: true,
+                                    suggestedMax: 100,
+                                    grid: { drawOnChartArea: false },
+                                    ticks: {
+                                        font: { size: 10 },
+                                        color: '#d97706',
+                                        callback: v => v + '%'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                };
+
+                watch([trendChartData], () => {
+                    renderTrendChart();
+                }, { deep: true });
+
+                // ================= 明細列表篩選與分頁 =================
                 const filteredOrders = computed(() => {
                     const q = searchQuery.value.trim().toLowerCase();
                     return [...orders.value]
@@ -483,17 +1077,6 @@
                     currentPage.value = 1;
                 });
 
-                const formatDate = (dateStr) => {
-                    if (!dateStr) return '';
-                    try {
-                        const d = new Date(dateStr);
-                        if (isNaN(d.getTime())) return dateStr;
-                        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    } catch (e) {
-                        return dateStr;
-                    }
-                };
-
                 const getStatusBadgeClass = (s) => {
                     if (!s) return 'bg-slate-100 text-slate-600 border-slate-200';
                     if (s.includes('新')) return 'bg-pink-100 text-pink-700 border-pink-200';
@@ -507,7 +1090,6 @@
                     isLoading.value = true;
                     syncErrorMsg.value = '';
 
-                    // 1. 永遠強制向伺服器抓取最新 config.json（不吃舊快取）
                     try {
                         const cfgRes = await fetchWithTimeout(`config.json?t=${Date.now()}`, {}, 8000);
                         if (cfgRes.ok) {
@@ -520,7 +1102,6 @@
                         syncErrorMsg.value = '讀取 config.json 逾時，請檢查網路連線。';
                     }
 
-                    // 2. 向 Google Apps Script 抓取最新雲端訂單
                     const apiUrl = resolvedApiUrl.value;
                     if (!apiUrl) {
                         dataSourceStatus.value = 'cache';
@@ -560,6 +1141,7 @@
                         }
                     } finally {
                         isLoading.value = false;
+                        renderTrendChart();
                     }
                 };
 
@@ -567,14 +1149,26 @@
                     loadAllData();
                 });
 
+                onBeforeUnmount(() => {
+                    if (trendChartInstance) {
+                        trendChartInstance.destroy();
+                        trendChartInstance = null;
+                    }
+                });
+
                 return {
                     isLoading, dataSourceStatus, syncErrorMsg,
                     appConfig, orders, targetAmount,
                     paidRevenue, pendingRevenue, totalSoldQuantity,
                     progressPercent, remainingAmount, currentNoodleStage,
+                    orderStatusBoard, toggleStatusFilterFromBoard,
+                    trendGranularity, trendCanvasRef, trendChartData,
+                    topSeriesFilter, topTenItems, uniqueProductCount,
+                    seriesBreakdown, platformBreakdown,
                     statusFilter, seriesFilter, searchQuery,
                     availableStatuses, availableSeries, filteredOrders,
                     currentPage, totalPages, paginatedOrders, pageRangeStart, pageRangeEnd,
+                    getOrderKey, isOrderItemsExpanded, toggleOrderItemsExpand, getVisibleOrderItems,
                     getItemSeries, formatDate, getStatusBadgeClass, loadAllData
                 };
             }
