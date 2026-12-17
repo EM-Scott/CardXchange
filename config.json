@@ -114,6 +114,7 @@
       "price": 59
     },
     {
+      "barcode": "09730563",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "皮卡丘",
       "price": 59
@@ -124,11 +125,13 @@
       "price": 59
     },
     {
+      "barcode": "58043363",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "杖尾麟甲龍",
       "price": 59
     },
     {
+      "barcode": "89110063",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "沙奈朵",
       "price": 59
@@ -146,6 +149,7 @@
       "price": 59
     },
     {
+      "barcode": "14066763",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "酋雷姆",
       "price": 59
