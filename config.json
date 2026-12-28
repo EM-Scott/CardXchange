@@ -4,450 +4,510 @@
   "cloudApiUrl": "https://script.google.com/macros/s/AKfycbzez4caZkxaVZq38IlkqgTQUAZe0JzWZ66Vx0OpcyenUSHoxew_WO-F7hF6EXGWNYQS/exec",
   "products": [
     {
-      "series": "經典卡套組",
-      "name": "無極、帝牙、帕路",
-      "price": 330
-    },
-    {
-      "series": "經典卡套組",
-      "name": "捷拉奧拉、索爾迦雷歐、露奈雅拉",
-      "price": 245
-    },
-    {
-      "series": "MEZASTAR 星辰 第一彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 星辰 第一彈",
       "price": 1500
     },
     {
-      "series": "MEZASTAR 星辰 第二彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 星辰 第二彈",
       "price": 1500
     },
     {
-      "series": "MEZASTAR 星辰 第三彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 星辰 第三彈",
       "price": 1500
     },
     {
-      "series": "MEZASTAR 星辰 第四彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 星辰 第四彈",
       "price": 1500
     },
     {
-      "series": "MEZASTAR 銀河 第一彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 銀河 第一彈",
       "price": 1500
     },
     {
-      "series": "MEZASTAR 銀河 第二彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 銀河 第二彈",
       "price": 1500
     },
     {
-      "series": "MEZASTAR 銀河 第三彈",
-      "name": "六星全套",
+      "series": "六星全套",
+      "name": "MEZASTAR 銀河 第三彈",
+      "price": 1500
+    },
+    {
+      "series": "六星全套",
+      "name": "MEZASTAR 銀河 第四彈",
       "price": 1500
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "超夢",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "夢幻",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "蒼響",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "藏瑪然特",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "班基拉斯",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "巨金怪",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "密勒頓",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "妙蛙花",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "噴火龍",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第一彈",
       "name": "水箭龜",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第二彈",
       "name": "蓋歐卡",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第二彈",
       "name": "固拉多",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第二彈",
       "name": "故勒頓",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "09730563",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "皮卡丘",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "34136563",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "卡比獸",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "58043363",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "杖尾麟甲龍",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "89110063",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "沙奈朵",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "13204863",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "萊希拉姆",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "21772363",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "捷克羅姆",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "14066763",
       "series": "MEZASTAR 星辰 第二彈",
       "name": "酋雷姆",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "65573563",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "洛奇亞",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "26522663",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "鳳王",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "55907363",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "索爾迦雷歐",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第三彈",
       "name": "露奈雅拉",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "99974763",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "甲賀忍蛙",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第三彈",
       "name": "捷拉奧拉",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "80379363",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "無極汰那",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "55083563",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "凱路迪歐",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第三彈",
       "name": "長毛巨魔",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "50565363",
       "series": "MEZASTAR 星辰 第三彈",
       "name": "基格爾德",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "44391163",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "帝牙盧卡",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "44279563",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "帕路奇亞",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "34384363",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "哲爾尼亞斯",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "61364863",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "伊裴爾塔爾",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "79778763",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "白馬蕾冠王 （騎白馬的樣子）",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "63311463",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "黑馬蕾冠王 （騎白馬的樣子）",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 星辰 第四彈",
       "name": "謎擬Ｑ",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "92902563",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "焰白酋雷姆",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "99630563",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "闇黑酋雷姆",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "22893363",
       "series": "MEZASTAR 星辰 第四彈",
       "name": "烈空坐",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "83262463",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "轟擂金剛猩",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "91457663",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "閃焰王牌",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "21272163",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "千面避役",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "87078363",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "皮卡丘",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "65909463",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "雷公",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "27430763",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "炎帝",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "47348363",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "水君",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 銀河 第一彈",
       "name": "超夢",
-      "price": 59
+      "price": 41
     },
     {
       "series": "MEZASTAR 銀河 第一彈",
       "name": "阿爾宙斯",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "60392063",
       "series": "MEZASTAR 銀河 第一彈",
       "name": "洗翠索羅亞克",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "15982863",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "蒼響",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "28708263",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "藏瑪然特",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "00817763",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "鋁鋼龍",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "32138863",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "噴火龍",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "32347363",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "薩戮德",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "95702063",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "路卡利歐",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "55424263",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "烈空坐",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "32323063",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "拉帝亞斯",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "58010663",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "拉帝歐斯",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "88160263",
       "series": "MEZASTAR 銀河 第二彈",
       "name": "四顎針龍",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "72878663",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "故勒頓",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "21984163",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "密勒頓",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "88531163",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "哲爾尼亞斯",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "30060863",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "伊裴爾塔爾",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "45326563",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "基格爾德",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "21126263",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "雷吉奇卡斯",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "80407863",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "洛奇亞",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "13501263",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "鳳王",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "39607563",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "霜奶仙",
-      "price": 59
+      "price": 41
     },
     {
       "barcode": "53967563",
       "series": "MEZASTAR 銀河 第三彈",
       "name": "堵攔熊",
-      "price": 59
+      "price": 41
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "原始蓋歐卡",
+      "price": 1500
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "原始固拉多",
+      "price": 1500
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "妙蛙花",
+      "price": 41
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "噴火龍",
+      "price": 41
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "水箭龜",
+      "price": 41
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "索爾迦雷歐",
+      "price": 49
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "露奈雅拉",
+      "price": 49
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "戟脊龍",
+      "price": 49
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "烈咬陸鯊",
+      "price": 41
+    },
+    {
+      "series": "MEZASTAR 銀河 第四彈",
+      "name": "薩戮德",
+      "price": 49
+    },
+    {
+      "series": "經典卡套組",
+      "name": "無極、帝牙、帕路",
+      "price": 184
+    },
+    {
+      "series": "經典卡套組",
+      "name": "捷拉奧拉、索爾迦雷歐、露奈雅拉",
+      "price": 184
+    },
+    {
+      "series": "經典卡套組",
+      "name": "夢幻、蒼響、藏馬然特",
+      "price": 184
     },
     {
       "barcode": "74863363",
@@ -471,18 +531,13 @@
       "barcode": "41486763",
       "series": "經典卡",
       "name": "萊希拉姆",
-      "price": 59
+      "price": 48
     },
     {
       "barcode": "84956563",
       "series": "經典卡",
       "name": "捷克羅姆",
-      "price": 43
-    },
-    {
-      "series": "經典卡套組",
-      "name": "夢幻、蒼響、藏馬然特",
-      "price": 245
+      "price": 48
     }
   ],
   "platforms": [
@@ -492,18 +547,10 @@
     "領用"
   ],
   "statuses": [
-    {
-      "id": 1794206490673,
-      "name": "處理中"
-    },
-    {
-      "id": 1794206495538,
-      "name": "已寄出"
-    },
-    {
-      "id": 1794206500503,
-      "name": "已收款"
-    }
+    "處理中",
+    "已寄出",
+    "已收款",
+    "退貨"
   ],
   "splitTemplates": []
 }
