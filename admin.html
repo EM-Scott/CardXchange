@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>⚙️ 管理後台 - 寶可夢卡牌重組計劃</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -22,7 +22,7 @@
     <div id="app" v-cloak>
 
         <!-- 右上角自動消失 Toast 通知列 -->
-        <div class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm w-full">
+        <div class="fixed top-3 right-3 left-3 sm:left-auto sm:top-4 sm:right-4 z-50 space-y-2 pointer-events-none sm:max-w-sm sm:w-full">
             <transition-group name="toast">
                 <div v-for="t in toasts" :key="t.id"
                      :class="{
@@ -43,7 +43,7 @@
 
         <!-- ==================== 管理員登入畫面 ==================== -->
         <div v-if="!isAuthenticated" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-7 sm:p-8 space-y-6">
+            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-6 sm:p-8 space-y-6">
                 <div class="text-center space-y-2">
                     <div class="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-3xl mx-auto shadow-lg shadow-blue-600/30">
                         <i class="fa-solid fa-shield-halved"></i>
@@ -61,9 +61,9 @@
                                 v-model="adminPassword"
                                 placeholder="請輸入管理員密碼..."
                                 autofocus
-                                class="w-full pl-10 pr-10 py-3 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                class="w-full pl-10 pr-11 py-3 text-base sm:text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
                             <button type="button" @click="showLoginPassword = !showLoginPassword"
-                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600">
                                 <i :class="showLoginPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
                             </button>
                         </div>
@@ -71,7 +71,7 @@
 
                     <div class="flex items-center justify-between text-xs text-slate-600">
                         <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" v-model="rememberPassword" class="rounded text-blue-600">
+                            <input type="checkbox" v-model="rememberPassword" class="w-4 h-4 rounded text-blue-600">
                             <span>在此裝置記住密碼</span>
                         </label>
                         <a href="index.html" class="text-blue-600 hover:underline font-bold">
@@ -80,7 +80,7 @@
                     </div>
 
                     <button type="submit"
-                        class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2">
+                        class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i>
                         <span>登入管理後台</span>
                     </button>
@@ -89,17 +89,17 @@
         </div>
 
         <!-- ==================== 主管理後台介面 ==================== -->
-        <div v-else class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div v-else class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4 sm:space-y-6">
 
             <!-- 頂部導覽列 -->
-            <header class="bg-slate-900 text-white rounded-2xl p-4 sm:px-6 sm:py-4 shadow-lg flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <header class="bg-slate-900 text-white rounded-2xl p-4 sm:px-6 sm:py-4 shadow-lg flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 sm:gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl shrink-0">
                         <i class="fa-solid fa-sliders"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-lg sm:text-xl font-extrabold tracking-wide">寶可夢卡牌重組計劃 · 管理後台</h1>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-extrabold tracking-wide">寶可夢卡牌重組計劃 · 管理後台</h1>
                             <span v-if="isSyncing" class="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full flex items-center gap-1">
                                 <i class="fa-solid fa-rotate fa-spin"></i>同步中
                             </span>
@@ -107,28 +107,28 @@
                                 <i class="fa-solid fa-cloud-check"></i>已就緒
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400">支援即時自動同步與手動強制同步 Google 試算表</p>
+                        <p class="text-[11px] sm:text-xs text-slate-400">支援手機免縮放操作與即時雲端同步</p>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
                     <button @click="syncOrdersToCloud('已完成手動雲端同步')" :disabled="isSyncing"
-                        class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        class="px-3 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-cloud-arrow-up" :class="{ 'fa-bounce': isSyncing }"></i>
                         <span>手動同步雲端</span>
                     </button>
                     <button @click="loadConfigAndOrders(true)" :disabled="isLoading"
-                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-700">
+                        class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-700">
                         <i class="fa-solid fa-rotate" :class="{ 'fa-spin': isLoading }"></i>
                         <span>重新載入</span>
                     </button>
                     <a href="index.html" target="_blank"
-                        class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        class="px-3 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         <span>前台看板</span>
                     </a>
                     <button @click="handleAdminLogout" title="鎖定並登出後台"
-                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-700">
+                        class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-700">
                         <i class="fa-solid fa-lock"></i>
                         <span>登出</span>
                     </button>
@@ -136,70 +136,133 @@
             </header>
 
             <!-- 主功能分頁籤 -->
-            <nav class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 flex flex-wrap gap-1.5">
+            <nav class="bg-white rounded-2xl shadow-sm border border-slate-200 p-1.5 grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
                 <button @click="activeTab = 'orders'"
                     :class="activeTab === 'orders' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
-                    class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2">
                     <i class="fa-solid fa-receipt"></i>
-                    <span>訂單管理 ({{ appOrders.length }})</span>
+                    <span>訂單 ({{ appOrders.length }})</span>
                 </button>
                 <button @click="activeTab = 'analytics'"
                     :class="activeTab === 'analytics' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
-                    class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>報表分析</span>
                 </button>
                 <button @click="activeTab = 'products'"
                     :class="activeTab === 'products' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
-                    class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2">
                     <i class="fa-solid fa-boxes-stacked"></i>
-                    <span>商品與拆賣設定 ({{ appConfig.products.length }})</span>
+                    <span>商品設定 ({{ appConfig.products.length }})</span>
                 </button>
                 <button @click="activeTab = 'settings'"
                     :class="activeTab === 'settings' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
-                    class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2">
                     <i class="fa-solid fa-gear"></i>
-                    <span>系統與設定檔匯出</span>
+                    <span>系統設定</span>
                 </button>
             </nav>
 
             <!-- ==================== TAB 1: 訂單管理 ==================== -->
-            <section v-show="activeTab === 'orders'" class="space-y-5">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <section v-show="activeTab === 'orders'" class="space-y-4 sm:space-y-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+                        <!-- 手機版好點的狀態篩選列 -->
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button @click="orderStatusFilter = 'ALL'"
                                 :class="orderStatusFilter === 'ALL' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                                class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition">
                                 全部 ({{ appOrders.length }})
                             </button>
                             <button v-for="st in normalizedStatuses" :key="st" @click="orderStatusFilter = st"
                                 :class="orderStatusFilter === st ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
-                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                                class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition">
                                 {{ st }} ({{ countOrdersByStatus(st) }})
                             </button>
                         </div>
 
-                        <div class="flex items-center gap-2 w-full md:w-auto">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                             <div class="relative flex-1 md:w-64">
                                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" v-model="orderSearchQuery" placeholder="搜尋訂單編號、買家、商品..."
-                                    class="w-full pl-8 pr-7 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-500 outline-none">
+                                <input type="text" v-model="orderSearchQuery" placeholder="搜尋訂單編號、備註、商品..."
+                                    class="w-full pl-8 pr-8 py-2.5 sm:py-2 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:border-blue-500 outline-none">
                                 <button v-if="orderSearchQuery" @click="orderSearchQuery = ''"
-                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                                    <i class="fa-solid fa-circle-xmark text-xs"></i>
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                    <i class="fa-solid fa-circle-xmark text-sm"></i>
                                 </button>
                             </div>
                             <button @click="openOrderModal()"
-                                class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5 shrink-0">
+                                class="px-4 py-3 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
                                 <i class="fa-solid fa-plus"></i>
-                                <span>新增訂單</span>
+                                <span>新增銷售訂單</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- 訂單列表表格 -->
-                    <div class="overflow-x-auto">
+                    <!-- 手機版：卡片式訂單列表（免左右滑動、免縮放） -->
+                    <div class="md:hidden space-y-3">
+                        <div v-for="(order, idx) in paginatedAdminOrders" :key="order.id || ('mob-' + idx)"
+                            class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/60 space-y-3 shadow-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-extrabold text-slate-800 text-sm break-all">{{ order.id || '未編號' }}</div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="text-xs text-slate-500">{{ formatDate(order.date) }}</span>
+                                        <span v-if="order.platform" class="text-[11px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-bold">
+                                            {{ order.platform }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-xs text-slate-400 font-bold">總金額</div>
+                                    <div class="font-black text-emerald-600 text-base">
+                                        ${{ (Number(order.totalAmount) || 0).toLocaleString() }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="order.note" class="text-xs bg-amber-50 text-amber-800 border border-amber-200/70 px-2.5 py-1.5 rounded-lg break-words">
+                                <i class="fa-solid fa-note-sticky mr-1 text-amber-600"></i>{{ order.note }}
+                            </div>
+
+                            <div v-if="order.items && order.items.length > 0" class="space-y-1">
+                                <div v-for="(it, iIdx) in order.items" :key="iIdx"
+                                    class="flex items-center justify-between gap-2 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+                                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                        <span v-if="getItemSeries(it)" class="text-[10px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded shrink-0">{{ getItemSeries(it) }}</span>
+                                        <span class="font-medium text-slate-700 truncate">{{ it.name }}</span>
+                                    </div>
+                                    <div class="shrink-0 font-mono text-slate-500">
+                                        ${{ it.unitPrice }}×<strong class="text-blue-600">{{ it.quantity }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="text-xs text-slate-400 italic">無商品明細</div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <select v-model="order.status" @change="handleQuickStatusChange(order)"
+                                    :class="getStatusBadgeClass(order.status)"
+                                    class="flex-1 px-3 py-2 text-base sm:text-xs font-bold rounded-xl border outline-none">
+                                    <option v-for="st in normalizedStatuses" :key="st" :value="st">{{ st }}</option>
+                                </select>
+                                <button @click="openOrderModal(order)"
+                                    class="px-3.5 py-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 text-xs font-bold flex items-center gap-1 shrink-0">
+                                    <i class="fa-solid fa-pen-to-square"></i>編輯
+                                </button>
+                                <button @click="deleteOrder(order)"
+                                    class="px-3 py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold shrink-0" title="刪除">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-if="filteredAdminOrders.length === 0" class="p-8 text-center text-slate-400 text-sm">
+                            目前沒有符合條件的訂單紀錄。
+                        </div>
+                    </div>
+
+                    <!-- 電腦版：維持完整表格 -->
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse text-sm min-w-[820px]">
                             <thead>
                                 <tr class="bg-slate-50 text-slate-600 border-b">
@@ -291,27 +354,27 @@
 
                             <button type="button" @click="ordersCurrentPage = 1" :disabled="ordersCurrentPage <= 1"
                                 :class="ordersCurrentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition" title="第一頁">
+                                class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white font-bold transition" title="第一頁">
                                 <i class="fa-solid fa-angles-left"></i>
                             </button>
                             <button type="button" @click="ordersCurrentPage--" :disabled="ordersCurrentPage <= 1"
                                 :class="ordersCurrentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition flex items-center gap-1">
+                                class="px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition flex items-center gap-1">
                                 <i class="fa-solid fa-chevron-left text-[10px]"></i>上一頁
                             </button>
 
-                            <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-bold border border-blue-200">
-                                第 {{ ordersCurrentPage }} / {{ ordersTotalPages }} 頁
+                            <span class="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 font-bold border border-blue-200">
+                                {{ ordersCurrentPage }} / {{ ordersTotalPages }}
                             </span>
 
                             <button type="button" @click="ordersCurrentPage++" :disabled="ordersCurrentPage >= ordersTotalPages"
                                 :class="ordersCurrentPage >= ordersTotalPages ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition flex items-center gap-1">
+                                class="px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition flex items-center gap-1">
                                 下一頁<i class="fa-solid fa-chevron-right text-[10px]"></i>
                             </button>
                             <button type="button" @click="ordersCurrentPage = ordersTotalPages" :disabled="ordersCurrentPage >= ordersTotalPages"
                                 :class="ordersCurrentPage >= ordersTotalPages ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition" title="最末頁">
+                                class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white font-bold transition" title="最末頁">
                                 <i class="fa-solid fa-angles-right"></i>
                             </button>
                         </div>
@@ -320,41 +383,41 @@
             </section>
 
             <!-- ==================== TAB 2: 報表分析 ==================== -->
-            <section v-show="activeTab === 'analytics'" class="space-y-5">
+            <section v-show="activeTab === 'analytics'" class="space-y-4 sm:space-y-5">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">款項狀態範圍</label>
-                            <select v-model="analyticsStatusScope" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                            <select v-model="analyticsStatusScope" class="w-full p-2.5 sm:p-2 text-base sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
                                 <option value="ALL">全部訂單（含處理中）</option>
                                 <option value="PAID">僅計算已收款訂單</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">銷售平台</label>
-                            <select v-model="analyticsPlatformFilter" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                            <select v-model="analyticsPlatformFilter" class="w-full p-2.5 sm:p-2 text-base sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
                                 <option value="ALL">全部平台</option>
                                 <option v-for="plat in analyticsAvailablePlatforms" :key="plat" :value="plat">{{ plat }}</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">商品系列</label>
-                            <select v-model="analyticsSeriesFilter" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                            <select v-model="analyticsSeriesFilter" class="w-full p-2.5 sm:p-2 text-base sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
                                 <option value="ALL">全部系列</option>
                                 <option v-for="sr in analyticsAvailableSeries" :key="sr" :value="sr">{{ sr }}</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-500 mb-1">開始日期</label>
-                            <input type="date" v-model="analyticsStartDate" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                            <input type="date" v-model="analyticsStartDate" class="w-full p-2.5 sm:p-2 text-base sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
                         </div>
                         <div class="flex gap-2">
                             <div class="flex-1">
                                 <label class="block text-xs font-bold text-slate-500 mb-1">結束日期</label>
-                                <input type="date" v-model="analyticsEndDate" class="w-full p-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
+                                <input type="date" v-model="analyticsEndDate" class="w-full p-2.5 sm:p-2 text-base sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-purple-500 outline-none">
                             </div>
                             <button v-if="hasAnalyticsFilter" type="button" @click="resetAnalyticsFilters" title="重設篩選"
-                                class="self-end px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-sm font-bold transition shrink-0">
+                                class="self-end px-3 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-sm font-bold transition shrink-0">
                                 <i class="fa-solid fa-rotate-left"></i>
                             </button>
                         </div>
@@ -362,68 +425,67 @@
                 </div>
 
                 <!-- 關鍵指標 KPI 卡片 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-500">
                             <span>總銷售額</span>
-                            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
                         </div>
-                        <div class="text-2xl font-black text-emerald-600 mt-2">
+                        <div class="text-lg sm:text-2xl font-black text-emerald-600 mt-2">
                             NT$ {{ analyticsSummary.totalRevenue.toLocaleString() }}
                         </div>
                         <div v-if="analyticsStatusScope === 'ALL'" class="text-[11px] text-slate-400 mt-1.5 flex flex-wrap gap-x-2">
                             <span class="text-emerald-600 font-medium">已收 ${{ analyticsSummary.paidRevenue.toLocaleString() }}</span>
-                            <span>/</span>
                             <span class="text-amber-600 font-medium">未收 ${{ analyticsSummary.unpaidRevenue.toLocaleString() }}</span>
                         </div>
                         <div v-else class="text-[11px] text-emerald-600 font-medium mt-1.5">僅統計已收款入帳金額</div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                            <span>累積販售總數量</span>
-                            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-cubes"></i></span>
+                            <span>販售總數量</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-cubes"></i></span>
                         </div>
-                        <div class="text-2xl font-black text-slate-800 mt-2">
-                            {{ analyticsSummary.totalQuantity.toLocaleString() }} <span class="text-sm font-normal text-slate-500">件</span>
+                        <div class="text-lg sm:text-2xl font-black text-slate-800 mt-2">
+                            {{ analyticsSummary.totalQuantity.toLocaleString() }} <span class="text-xs sm:text-sm font-normal text-slate-500">件</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 mt-1.5">共 {{ analyticsProductList.length }} 種不同商品</div>
+                        <div class="text-[11px] text-slate-400 mt-1.5">共 {{ analyticsProductList.length }} 種商品</div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                            <span>篩選訂單筆數</span>
-                            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                            <span>訂單筆數</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
                         </div>
-                        <div class="text-2xl font-black text-slate-800 mt-2">
-                            {{ analyticsSummary.orderCount.toLocaleString() }} <span class="text-sm font-normal text-slate-500">筆</span>
+                        <div class="text-lg sm:text-2xl font-black text-slate-800 mt-2">
+                            {{ analyticsSummary.orderCount.toLocaleString() }} <span class="text-xs sm:text-sm font-normal text-slate-500">筆</span>
                         </div>
-                        <div class="text-[11px] text-slate-400 mt-1.5">平均每筆 {{ analyticsSummary.avgItemsPerOrder }} 件商品</div>
+                        <div class="text-[11px] text-slate-400 mt-1.5">均 {{ analyticsSummary.avgItemsPerOrder }} 件/筆</div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                         <div class="flex items-center justify-between text-xs font-bold text-slate-500">
                             <span>平均客單價</span>
-                            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
                         </div>
-                        <div class="text-2xl font-black text-purple-700 mt-2">
+                        <div class="text-lg sm:text-2xl font-black text-purple-700 mt-2">
                             NT$ {{ analyticsSummary.avgOrderValue.toLocaleString() }}
                         </div>
-                        <div class="text-[11px] text-slate-400 mt-1.5">平均單件均價 NT$ {{ analyticsSummary.avgItemPrice.toLocaleString() }}</div>
+                        <div class="text-[11px] text-slate-400 mt-1.5">均價 ${{ analyticsSummary.avgItemPrice.toLocaleString() }}</div>
                     </div>
                 </div>
 
                 <!-- 系列與平台佔比分析 -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                         <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
                             <i class="fa-solid fa-layer-group text-purple-600"></i>各系列銷售佔比
                         </h3>
                         <div v-if="analyticsSeriesBreakdown.length > 0" class="space-y-3.5 max-h-60 overflow-y-auto pr-1">
                             <div v-for="sr in analyticsSeriesBreakdown" :key="sr.name" class="space-y-1">
-                                <div class="flex justify-between items-center text-xs">
-                                    <span class="font-bold text-slate-700">{{ sr.name }} <span class="text-slate-400 font-normal">({{ sr.quantity }} 件)</span></span>
-                                    <span class="font-bold text-purple-700">NT$ {{ sr.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ sr.percent }}%)</span></span>
+                                <div class="flex justify-between items-center text-xs gap-2">
+                                    <span class="font-bold text-slate-700 truncate">{{ sr.name }} <span class="text-slate-400 font-normal">({{ sr.quantity }} 件)</span></span>
+                                    <span class="font-bold text-purple-700 shrink-0">${{ sr.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ sr.percent }}%)</span></span>
                                 </div>
                                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                                     <div class="h-full bg-purple-500 rounded-full transition-all duration-500" :style="{ width: sr.percent + '%' }"></div>
@@ -433,15 +495,15 @@
                         <div v-else class="py-8 text-center text-xs text-slate-400">尚無系列銷售資料</div>
                     </div>
 
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                         <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
                             <i class="fa-solid fa-store text-indigo-600"></i>各平台銷售分布
                         </h3>
                         <div v-if="analyticsPlatformBreakdown.length > 0" class="space-y-3.5 max-h-60 overflow-y-auto pr-1">
                             <div v-for="pl in analyticsPlatformBreakdown" :key="pl.name" class="space-y-1">
-                                <div class="flex justify-between items-center text-xs">
-                                    <span class="font-bold text-slate-700">{{ pl.name }} <span class="text-slate-400 font-normal">({{ pl.orderCount }} 筆 / {{ pl.quantity }} 件)</span></span>
-                                    <span class="font-bold text-indigo-700">NT$ {{ pl.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ pl.percent }}%)</span></span>
+                                <div class="flex justify-between items-center text-xs gap-2">
+                                    <span class="font-bold text-slate-700 truncate">{{ pl.name }} <span class="text-slate-400 font-normal">({{ pl.orderCount }}筆/{{ pl.quantity }}件)</span></span>
+                                    <span class="font-bold text-indigo-700 shrink-0">${{ pl.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ pl.percent }}%)</span></span>
                                 </div>
                                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                                     <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" :style="{ width: pl.percent + '%' }"></div>
@@ -452,15 +514,90 @@
                     </div>
                 </div>
 
-                <!-- 各項商品販售數量與累積金額明細表 -->
+                <!-- 買家購買排行（僅顯示回購 2 次以上，直條圖呈現） -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
                     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4 pb-3 border-b">
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-ranking-star text-amber-500"></i>各項商品販售統計排行
-                                <span class="text-xs font-normal text-slate-400">(共 {{ filteredAnalyticsProducts.length }} 項商品)</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-users text-teal-600"></i>回購客群統計（2次以上）
+                                <span class="text-xs font-normal text-slate-400">({{ filteredAnalyticsBuyers.length }} 位)</span>
                             </h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">已自動排除空白備註，僅列出購買達 2 次以上的回購顧客。</p>
                         </div>
+                        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
+                            <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-bold">
+                                <button type="button" @click="analyticsBuyerSortBy = 'revenue'"
+                                    :class="analyticsBuyerSortBy === 'revenue' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                    class="px-3 py-1.5 rounded-md transition">
+                                    依累積金額
+                                </button>
+                                <button type="button" @click="analyticsBuyerSortBy = 'orderCount'"
+                                    :class="analyticsBuyerSortBy === 'orderCount' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                    class="px-3 py-1.5 rounded-md transition">
+                                    依購買次數
+                                </button>
+                            </div>
+                            <div class="relative w-full sm:w-56">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" v-model="analyticsBuyerSearch" placeholder="搜尋回購買家帳號..."
+                                    class="w-full pl-8 pr-7 py-2 sm:py-1.5 text-base sm:text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none bg-slate-50 focus:bg-white">
+                                <button v-if="analyticsBuyerSearch" type="button" @click="analyticsBuyerSearch = ''"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                    <i class="fa-solid fa-circle-xmark text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 直條圖區域 -->
+                    <div v-if="filteredAnalyticsBuyers.length > 0" class="overflow-x-auto pb-2">
+                        <div class="flex items-end gap-4 sm:gap-6 min-w-max h-72 px-2 pt-8 pb-2 border-b border-slate-200">
+                            <div v-for="(buyer, idx) in filteredAnalyticsBuyers" :key="buyer.name"
+                                class="flex flex-col items-center justify-end h-full w-20 sm:w-24 group shrink-0">
+                                <!-- 數值標籤 -->
+                                <div class="text-[11px] font-extrabold mb-1.5 whitespace-nowrap"
+                                    :class="analyticsBuyerSortBy === 'orderCount' ? 'text-blue-700' : 'text-teal-700'">
+                                    <template v-if="analyticsBuyerSortBy === 'orderCount'">{{ buyer.orderCount }} 次</template>
+                                    <template v-else>${{ buyer.revenue.toLocaleString() }}</template>
+                                </div>
+
+                                <!-- 直條本體 -->
+                                <div class="w-10 sm:w-12 rounded-t-xl transition-all duration-500 relative cursor-pointer shadow-sm"
+                                    :class="idx === 0
+                                        ? (analyticsBuyerSortBy === 'orderCount' ? 'bg-blue-600 group-hover:bg-blue-700' : 'bg-teal-600 group-hover:bg-teal-700')
+                                        : (analyticsBuyerSortBy === 'orderCount' ? 'bg-blue-400 group-hover:bg-blue-500' : 'bg-teal-400 group-hover:bg-teal-500')"
+                                    :style="{
+                                        height: Math.max(8, Math.round(((analyticsBuyerSortBy === 'orderCount' ? buyer.orderCount : buyer.revenue) / buyerChartMaxValue) * 100)) + '%'
+                                    }"
+                                    :title="`${buyer.name}\n購買次數：${buyer.orderCount} 次\n總件數：${buyer.quantity} 件\n累積金額：NT$ ${buyer.revenue.toLocaleString()}\n平均客單：NT$ ${buyer.avgOrderValue.toLocaleString()}\n最近購買：${buyer.lastDate || '-'}`">
+                                </div>
+
+                                <!-- X 軸買家標籤 -->
+                                <div class="mt-2.5 text-center w-full space-y-0.5">
+                                    <div class="text-xs font-bold text-slate-800 truncate" :title="buyer.name">
+                                        {{ buyer.name }}
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 whitespace-nowrap">
+                                        <template v-if="analyticsBuyerSortBy === 'orderCount'">${{ buyer.revenue.toLocaleString() }}</template>
+                                        <template v-else>{{ buyer.orderCount }} 次 · {{ buyer.quantity }} 件</template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="py-12 text-center text-sm text-slate-400">
+                        目前篩選條件下尚無購買 2 次以上的回購買家紀錄。
+                    </div>
+                </div>
+
+                <!-- 各項商品販售數量與累積金額明細表 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4 pb-3 border-b">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-ranking-star text-amber-500"></i>商品販售統計排行
+                            <span class="text-xs font-normal text-slate-400">({{ filteredAnalyticsProducts.length }} 項)</span>
+                        </h3>
                         <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-between sm:justify-end">
                             <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-bold">
                                 <button type="button" @click="analyticsSortBy = 'revenue'"
@@ -478,7 +615,7 @@
                             <div class="relative w-full sm:w-60">
                                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                                 <input type="text" v-model="analyticsProductSearch" placeholder="搜尋商品或系列..."
-                                    class="w-full pl-8 pr-7 py-1.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-slate-50 focus:bg-white">
+                                    class="w-full pl-8 pr-7 py-2 sm:py-1.5 text-base sm:text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-slate-50 focus:bg-white">
                                 <button v-if="analyticsProductSearch" type="button" @click="analyticsProductSearch = ''"
                                     class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                                     <i class="fa-solid fa-circle-xmark text-xs"></i>
@@ -488,15 +625,15 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm min-w-[660px]">
+                        <table class="w-full text-left border-collapse text-sm min-w-[600px]">
                             <thead>
                                 <tr class="bg-slate-50 text-slate-600 border-b">
-                                    <th class="p-3 w-16 text-center">排名</th>
-                                    <th class="p-3 w-36">系列</th>
-                                    <th class="p-3 min-w-[200px]">商品名稱</th>
-                                    <th class="p-3 text-right w-32">販售數量</th>
+                                    <th class="p-3 w-14 text-center">排名</th>
+                                    <th class="p-3 w-32">系列</th>
+                                    <th class="p-3">商品名稱</th>
+                                    <th class="p-3 text-right w-28">販售數量</th>
                                     <th class="p-3 text-right w-28">平均單價</th>
-                                    <th class="p-3 text-right w-40">累積販售金額</th>
+                                    <th class="p-3 text-right w-36">累積金額</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -521,7 +658,7 @@
                                     </td>
                                     <td class="p-3 text-right whitespace-nowrap">
                                         <span class="font-extrabold text-emerald-600 text-base">NT$ {{ item.revenue.toLocaleString() }}</span>
-                                        <span class="block text-[11px] text-slate-400 mt-0.5">佔總額 {{ item.revenuePercent }}%</span>
+                                        <span class="block text-[11px] text-slate-400 mt-0.5">佔 {{ item.revenuePercent }}%</span>
                                     </td>
                                 </tr>
                                 <tr v-if="filteredAnalyticsProducts.length === 0">
@@ -532,7 +669,7 @@
                             </tbody>
                             <tfoot v-if="filteredAnalyticsProducts.length > 0" class="bg-slate-100/80 font-bold text-slate-700 border-t-2 border-slate-200">
                                 <tr>
-                                    <td colspan="3" class="p-3 text-right">全部篩選商品合計（共 {{ filteredAnalyticsProducts.length }} 項）：</td>
+                                    <td colspan="3" class="p-3 text-right">合計（共 {{ filteredAnalyticsProducts.length }} 項）：</td>
                                     <td class="p-3 text-right text-blue-700 whitespace-nowrap">{{ filteredAnalyticsTotals.quantity.toLocaleString() }} 件</td>
                                     <td class="p-3 text-right text-slate-400 font-normal">-</td>
                                     <td class="p-3 text-right text-emerald-700 text-base whitespace-nowrap">NT$ {{ filteredAnalyticsTotals.revenue.toLocaleString() }}</td>
@@ -545,7 +682,6 @@
                         <div>
                             顯示第 <strong class="text-slate-800">{{ analyticsPageRangeStart }}</strong> - <strong class="text-slate-800">{{ analyticsPageRangeEnd }}</strong> 筆，共 <strong class="text-slate-800">{{ filteredAnalyticsProducts.length }}</strong> 項商品
                         </div>
-
                         <div class="flex flex-wrap items-center justify-center gap-2">
                             <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
                                 <span class="font-bold text-slate-600">每頁</span>
@@ -556,66 +692,49 @@
                                 </select>
                                 <span class="text-slate-600">筆</span>
                             </div>
-
-                            <button type="button" @click="analyticsCurrentPage = 1" :disabled="analyticsCurrentPage <= 1"
-                                :class="analyticsCurrentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition" title="第一頁">
-                                <i class="fa-solid fa-angles-left"></i>
-                            </button>
                             <button type="button" @click="analyticsCurrentPage--" :disabled="analyticsCurrentPage <= 1"
                                 :class="analyticsCurrentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition flex items-center gap-1">
-                                <i class="fa-solid fa-chevron-left text-[10px]"></i>上一頁
-                            </button>
-
-                            <span class="px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 font-bold border border-purple-200">
-                                第 {{ analyticsCurrentPage }} / {{ analyticsTotalPages }} 頁
+                                class="px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition">上一頁</button>
+                            <span class="px-3 py-2 rounded-lg bg-purple-50 text-purple-700 font-bold border border-purple-200">
+                                {{ analyticsCurrentPage }} / {{ analyticsTotalPages }}
                             </span>
-
                             <button type="button" @click="analyticsCurrentPage++" :disabled="analyticsCurrentPage >= analyticsTotalPages"
                                 :class="analyticsCurrentPage >= analyticsTotalPages ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition flex items-center gap-1">
-                                下一頁<i class="fa-solid fa-chevron-right text-[10px]"></i>
-                            </button>
-                            <button type="button" @click="analyticsCurrentPage = analyticsTotalPages" :disabled="analyticsCurrentPage >= analyticsTotalPages"
-                                :class="analyticsCurrentPage >= analyticsTotalPages ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
-                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold transition" title="最末頁">
-                                <i class="fa-solid fa-angles-right"></i>
-                            </button>
+                                class="px-3 py-2 rounded-lg border border-slate-200 bg-white font-bold transition">下一頁</button>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- ==================== TAB 3: 商品與拆賣設定 ==================== -->
-            <section v-show="activeTab === 'products'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <section v-show="activeTab === 'products'" class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                                 <i class="fa-solid fa-tags text-amber-500"></i>預設商品清單
                             </h2>
                             <p class="text-xs text-slate-500">可填寫商品條碼或卡匣 Micro QR Code 編號；修改後請下載最新 <code class="bg-slate-100 px-1 rounded">config.json</code> 上傳至 GitHub。</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <label class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition flex items-center gap-1.5">
+                            <label class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-file-excel"></i>
                                 <span>Excel 批次匯入</span>
                                 <input type="file" accept=".xlsx,.xls,.csv" @change="handleExcelImport" class="hidden">
                             </label>
                             <button @click="addProductRow"
-                                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1">
+                                class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1">
                                 <i class="fa-solid fa-plus"></i>新增商品
                             </button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                        <input type="text" v-model="newProd.barcode" @keydown.enter.prevent="focusNewProdName" placeholder="條碼 / Micro QR" class="sm:col-span-3 p-2 text-xs font-mono border border-slate-200 rounded-lg bg-white outline-none">
-                        <input type="text" v-model="newProd.series" placeholder="系列 (例: 星辰三彈)" class="sm:col-span-2 p-2 text-xs border border-slate-200 rounded-lg bg-white outline-none">
-                        <input type="text" ref="newProdNameInput" v-model="newProd.name" placeholder="商品名稱 (例: 皮卡丘 6星)" class="sm:col-span-4 p-2 text-xs border border-slate-200 rounded-lg bg-white outline-none">
-                        <input type="number" v-model.number="newProd.price" placeholder="預設單價" class="sm:col-span-1 p-2 text-xs border border-slate-200 rounded-lg bg-white outline-none">
-                        <button @click="addProductRow" class="sm:col-span-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg py-2 transition">
+                        <input type="text" v-model="newProd.barcode" @keydown.enter.prevent="focusNewProdName" placeholder="條碼 / Micro QR" class="sm:col-span-3 p-2.5 sm:p-2 text-base sm:text-xs font-mono border border-slate-200 rounded-lg bg-white outline-none">
+                        <input type="text" v-model="newProd.series" placeholder="系列 (例: 星辰三彈)" class="sm:col-span-2 p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg bg-white outline-none">
+                        <input type="text" ref="newProdNameInput" v-model="newProd.name" placeholder="商品名稱 (例: 皮卡丘 6星)" class="sm:col-span-4 p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg bg-white outline-none">
+                        <input type="number" v-model.number="newProd.price" placeholder="預設單價" class="sm:col-span-1 p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg bg-white outline-none">
+                        <button @click="addProductRow" class="sm:col-span-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg py-2.5 sm:py-2 transition">
                             加入清單
                         </button>
                     </div>
@@ -634,19 +753,19 @@
                             <tbody>
                                 <tr v-for="(p, idx) in appConfig.products" :key="idx" class="border-b hover:bg-slate-50">
                                     <td class="p-2">
-                                        <input type="text" v-model="p.barcode" @change="saveConfigDraft" placeholder="刷入或輸入條碼" class="w-full p-1.5 border border-slate-200 rounded text-xs font-mono">
+                                        <input type="text" v-model="p.barcode" @change="saveConfigDraft" placeholder="刷入或輸入條碼" class="w-full p-2 sm:p-1.5 border border-slate-200 rounded text-base sm:text-xs font-mono">
                                     </td>
                                     <td class="p-2">
-                                        <input type="text" v-model="p.series" @change="saveConfigDraft" class="w-full p-1.5 border border-slate-200 rounded text-xs">
+                                        <input type="text" v-model="p.series" @change="saveConfigDraft" class="w-full p-2 sm:p-1.5 border border-slate-200 rounded text-base sm:text-xs">
                                     </td>
                                     <td class="p-2">
-                                        <input type="text" v-model="p.name" @change="saveConfigDraft" class="w-full p-1.5 border border-slate-200 rounded text-xs font-medium">
+                                        <input type="text" v-model="p.name" @change="saveConfigDraft" class="w-full p-2 sm:p-1.5 border border-slate-200 rounded text-base sm:text-xs font-medium">
                                     </td>
                                     <td class="p-2">
-                                        <input type="number" v-model.number="p.price" @input="syncProductPriceField(p)" @change="saveConfigDraft" class="w-full p-1.5 border border-slate-200 rounded text-xs text-right font-mono">
+                                        <input type="number" v-model.number="p.price" @input="syncProductPriceField(p)" @change="saveConfigDraft" class="w-full p-2 sm:p-1.5 border border-slate-200 rounded text-base sm:text-xs text-right font-mono">
                                     </td>
                                     <td class="p-2 text-center">
-                                        <button @click="removeProductRow(idx)" class="text-rose-500 hover:text-rose-700 p-1">
+                                        <button @click="removeProductRow(idx)" class="text-rose-500 hover:text-rose-700 p-1.5">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
                                     </td>
@@ -660,16 +779,16 @@
                 </div>
 
                 <!-- 右側：系列拆賣組合模板 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
                     <div class="flex justify-between items-center pb-3 border-b">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                                 <i class="fa-solid fa-puzzle-piece text-purple-600"></i>系列拆賣組合
                             </h2>
                             <p class="text-xs text-slate-500">新增訂單時可一鍵套用整組商品細項。</p>
                         </div>
                         <button @click="addSplitTemplate"
-                            class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">
+                            class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shrink-0">
                             <i class="fa-solid fa-plus mr-1"></i>新增組合
                         </button>
                     </div>
@@ -678,25 +797,25 @@
                         <div v-for="(tpl, tIdx) in appConfig.splitTemplates" :key="tIdx" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
                             <div class="flex items-center gap-2">
                                 <input type="text" v-model="tpl.name" @change="saveConfigDraft" placeholder="組合名稱 (例: 整盒拆賣組)"
-                                    class="flex-1 p-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-white">
-                                <button @click="removeSplitTemplate(tIdx)" class="text-rose-500 hover:text-rose-700 px-1.5">
+                                    class="flex-1 p-2 sm:p-1.5 text-base sm:text-xs font-bold border border-slate-200 rounded-lg bg-white">
+                                <button @click="removeSplitTemplate(tIdx)" class="text-rose-500 hover:text-rose-700 px-2 py-1">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
 
                             <div class="space-y-1.5">
                                 <div v-for="(sub, sIdx) in tpl.items" :key="sIdx" class="grid grid-cols-12 gap-1 items-center text-xs">
-                                    <input type="text" v-model="sub.series" @change="saveConfigDraft" placeholder="系列" class="col-span-3 p-1 border border-slate-200 rounded bg-white">
-                                    <input type="text" v-model="sub.name" @change="saveConfigDraft" placeholder="項目名稱" class="col-span-5 p-1 border border-slate-200 rounded bg-white">
-                                    <input type="number" v-model.number="sub.unitPrice" @change="saveConfigDraft" placeholder="單價" class="col-span-2 p-1 border border-slate-200 rounded bg-white text-right">
-                                    <button @click="tpl.items.splice(sIdx, 1); saveConfigDraft()" class="col-span-2 text-center text-slate-400 hover:text-rose-600">
+                                    <input type="text" v-model="sub.series" @change="saveConfigDraft" placeholder="系列" class="col-span-3 p-1.5 border border-slate-200 rounded bg-white">
+                                    <input type="text" v-model="sub.name" @change="saveConfigDraft" placeholder="項目名稱" class="col-span-5 p-1.5 border border-slate-200 rounded bg-white">
+                                    <input type="number" v-model.number="sub.unitPrice" @change="saveConfigDraft" placeholder="單價" class="col-span-2 p-1.5 border border-slate-200 rounded bg-white text-right">
+                                    <button @click="tpl.items.splice(sIdx, 1); saveConfigDraft()" class="col-span-2 text-center text-slate-400 hover:text-rose-600 p-1">
                                         <i class="fa-solid fa-trash text-[10px]"></i>
                                     </button>
                                 </div>
                             </div>
 
                             <button @click="tpl.items.push({ series: '', name: '', unitPrice: 0, quantity: 1 }); saveConfigDraft()"
-                                class="w-full py-1 text-[11px] font-bold text-purple-700 bg-purple-100/70 hover:bg-purple-100 rounded-lg transition">
+                                class="w-full py-1.5 text-[11px] font-bold text-purple-700 bg-purple-100/70 hover:bg-purple-100 rounded-lg transition">
                                 + 加入組合子項目
                             </button>
                         </div>
@@ -709,9 +828,9 @@
             </section>
 
             <!-- ==================== TAB 4: 系統與設定檔匯出 ==================== -->
-            <section v-show="activeTab === 'settings'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-                    <h2 class="text-lg font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+            <section v-show="activeTab === 'settings'" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
                         <i class="fa-solid fa-sliders text-slate-700"></i>看板目標與雲端 API 設定
                     </h2>
 
@@ -719,40 +838,40 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">目標達成金額 (NT$)</label>
                             <input type="number" v-model.number="appConfig.targetAmount" @change="saveConfigDraft"
-                                class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
+                                class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">目標卡片圖片網址 (URL)</label>
                             <input type="text" v-model="appConfig.targetImage" @change="saveConfigDraft" placeholder="https://..."
-                                class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
+                                class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">Google Apps Script 雲端 API 網址</label>
                             <input type="text" v-model="appConfig.cloudApiUrl" @change="saveConfigDraft" placeholder="https://script.google.com/macros/s/.../exec"
-                                class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none font-mono text-xs">
+                                class="w-full p-2.5 text-base sm:text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none font-mono">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">銷售平台清單 (逗號分隔)</label>
                             <input type="text" :value="platformNamesText" @change="updatePlatformsFromText($event.target.value)"
                                 placeholder="賣貨便, 蝦皮, 好賣+, 面交"
-                                class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
+                                class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">訂單狀態清單 (逗號分隔)</label>
                             <input type="text" :value="statusNamesText" @change="updateStatusesFromText($event.target.value)"
                                 placeholder="新訂單, 處理中／打包, 已出貨, 已收款完成"
-                                class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
+                                class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none">
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
-                        <h2 class="text-lg font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 border-b pb-3 flex items-center gap-2">
                             <i class="fa-solid fa-file-code text-blue-600"></i>匯出靜態設定檔 (config.json)
                         </h2>
                         <p class="text-xs text-slate-500 leading-relaxed">
@@ -763,11 +882,11 @@
 
                     <div class="flex flex-wrap gap-2 pt-2">
                         <button @click="downloadConfigJson"
-                            class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                            class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
                             <i class="fa-solid fa-download"></i>下載 config.json
                         </button>
                         <button @click="copyConfigJson"
-                            class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                            class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-copy"></i>複製內容
                         </button>
                     </div>
@@ -776,236 +895,350 @@
 
         </div>
 
-        <!-- ==================== 新增 / 編輯訂單 Modal ==================== -->
-        <div v-if="isAuthenticated && isOrderModalOpen" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full p-5 sm:p-6 space-y-5 my-8">
-                <div class="flex justify-between items-center border-b pb-3">
-                    <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-file-pen text-blue-600"></i>
-                        <span>{{ editingOrderOriginal ? '編輯訂單明細' : '新增銷售訂單' }}</span>
-                    </h3>
-                    <button @click="closeOrderModal" class="text-slate-400 hover:text-slate-600 text-lg">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-
-                <!-- 基本欄位 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">訂單編號</label>
-                        <input type="text" v-model="orderForm.id" placeholder="自動或手動輸入"
-                            class="w-full p-2 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">訂單日期</label>
-                        <input type="date" v-model="orderForm.date"
-                            class="w-full p-2 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">銷售平台</label>
-                        <select v-model="orderForm.platform" class="w-full p-2 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none">
-                            <option v-for="pl in normalizedPlatforms" :key="pl" :value="pl">{{ pl }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">訂單狀態</label>
-                        <select v-model="orderForm.status" class="w-full p-2 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none">
-                            <option v-for="st in normalizedStatuses" :key="st" :value="st">{{ st }}</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1">備註 (選填)</label>
-                    <input type="text" v-model="orderForm.note" placeholder="買家帳號、物流單號或特殊備註..."
-                        class="w-full p-2 text-xs sm:text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white outline-none">
-                </div>
-
-                <!-- 快速帶入工具：連續掃描新增（支援 Micro QR Code + 變焦滑桿） / 多選預設商品 / 套用拆賣組合 -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-wand-magic-sparkles text-purple-600 mr-1"></i>快速帶入商品：</span>
-                            <button type="button" @click="toggleBarcodeScanMode"
-                                :class="isBarcodeScanActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'"
-                                class="px-2.5 py-1 rounded-lg border text-xs font-bold transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-barcode"></i>
-                                <span>{{ isBarcodeScanActive ? '連續掃描新增中（點擊關閉）' : '連續掃描新增' }}</span>
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button v-for="(tpl, idx) in appConfig.splitTemplates" :key="idx" type="button" @click="applySplitTemplate(tpl)"
-                                class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-700 text-xs font-bold transition">
-                                + 套用「{{ tpl.name }}」
-                            </button>
-                        </div>
+        <!-- ==================== 新增 / 編輯訂單 Modal（3 步驟手機友善版） ==================== -->
+        <div v-if="isAuthenticated && isOrderModalOpen" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+            <div class="min-h-full flex items-start sm:items-center justify-center p-2 sm:p-4">
+                <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full p-4 sm:p-6 space-y-4 my-2 sm:my-6">
+                    <!-- 標題 -->
+                    <div class="flex justify-between items-center border-b pb-3">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-file-pen text-blue-600"></i>
+                            <span>{{ editingOrderOriginal ? '編輯訂單明細' : '新增銷售訂單' }}</span>
+                        </h3>
+                        <button @click="closeOrderModal" class="text-slate-400 hover:text-slate-600 p-1.5 text-lg">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
                     </div>
 
-                    <!-- 啟用後的連續條碼掃描輸入列 -->
-                    <div v-if="isBarcodeScanActive" class="bg-indigo-50/90 border border-indigo-200 rounded-lg p-2.5 space-y-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="relative flex-1 min-w-[180px]">
-                                <i class="fa-solid fa-barcode absolute left-2.5 top-1/2 -translate-y-1/2 text-indigo-500 text-xs"></i>
-                                <input type="text"
-                                    ref="barcodeScannerInput"
-                                    v-model="barcodeScanValue"
-                                    @keydown.enter.prevent="handleBarcodeScan"
-                                    placeholder="掃碼槍刷入條碼或手動輸入..."
-                                    class="w-full pl-8 pr-3 py-1.5 text-xs font-mono font-bold border border-indigo-300 focus:border-indigo-600 rounded-lg bg-white outline-none">
-                            </div>
-                            <button type="button" @click="handleBarcodeScan"
-                                class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
-                                加入明細
-                            </button>
-                            <button type="button" @click="toggleCameraScanner"
-                                :class="isCameraScannerOpen ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-600' : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300'"
-                                class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1.5 shrink-0">
-                                <i :class="isCameraScannerOpen ? 'fa-solid fa-video-slash' : 'fa-solid fa-camera'"></i>
-                                <span>{{ isCameraScannerOpen ? '關閉鏡頭' : '鏡頭掃碼' }}</span>
-                            </button>
-                            <button type="button" @click="isScanSoundEnabled = !isScanSoundEnabled"
-                                :class="isScanSoundEnabled ? 'bg-white text-indigo-700 border-indigo-200' : 'bg-slate-200 text-slate-500 border-slate-300'"
-                                class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition shrink-0" :title="isScanSoundEnabled ? '提示音開啟中' : '已靜音'">
-                                <i :class="isScanSoundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'"></i>
-                            </button>
-                        </div>
-
-                        <!-- 手機後置鏡頭即時掃碼預覽框 -->
-                        <div v-if="isCameraScannerOpen" class="bg-slate-900 rounded-xl p-3 space-y-2.5 border border-indigo-300">
-                            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-300 px-1">
-                                <span class="flex items-center gap-1.5 font-bold text-emerald-400">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                    支援 Micro QR Code / QR / 一維條碼
-                                </span>
-                                <span class="text-slate-400">1.5秒防連刷冷卻</span>
-                            </div>
-
-                            <div class="relative w-full max-w-sm mx-auto aspect-[4/3] bg-black rounded-lg overflow-hidden border border-slate-700">
-                                <video ref="cameraVideoEl" autoplay playsinline muted
-                                    :style="!isHardwareZoomSupported ? { transform: `scale(${cameraZoomValue})`, transformOrigin: 'center center' } : {}"
-                                    class="w-full h-full object-cover transition-transform duration-150"></video>
-
-                                <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
-                                    <div class="w-36 h-36 sm:w-40 sm:h-40 border-2 border-emerald-400/90 rounded-2xl shadow-[0_0_0_9999px_rgba(15,23,42,0.48)] relative">
-                                        <span class="absolute -top-1 -left-1 w-4 h-4 border-t-4 border-l-4 border-amber-400 rounded-tl-md"></span>
-                                        <span class="absolute -top-1 -right-1 w-4 h-4 border-t-4 border-r-4 border-amber-400 rounded-tr-md"></span>
-                                        <span class="absolute -bottom-1 -left-1 w-4 h-4 border-b-4 border-l-4 border-amber-400 rounded-bl-md"></span>
-                                        <span class="absolute -bottom-1 -right-1 w-4 h-4 border-b-4 border-r-4 border-amber-400 rounded-br-md"></span>
-                                    </div>
-                                    <span class="mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-[10px] text-slate-200 font-medium">
-                                        請將卡匣 Micro QR Code 置於框內（距離約 12~18 cm）
-                                    </span>
-                                </div>
-
-                                <div v-if="isWasmInitializing" class="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center text-xs text-emerald-300 gap-2">
-                                    <i class="fa-solid fa-spinner fa-spin text-xl"></i>
-                                    <span>正在啟動 Micro QR 解碼引擎...</span>
-                                </div>
-                            </div>
-
-                            <!-- 鏡頭放大倍率調整滑桿 -->
-                            <div class="max-w-sm mx-auto bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-2 flex items-center gap-2.5 text-xs text-slate-200">
-                                <i class="fa-solid fa-magnifying-glass-minus text-slate-400"></i>
-                                <span class="font-bold text-[11px] shrink-0 text-amber-300">
-                                    放大 {{ Number(cameraZoomValue).toFixed(1) }}x
-                                </span>
-                                <input type="range"
-                                    :min="cameraZoomMin"
-                                    :max="cameraZoomMax"
-                                    :step="cameraZoomStep"
-                                    v-model.number="cameraZoomValue"
-                                    @input="applyCameraZoom"
-                                    class="flex-1 accent-emerald-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
-                                <i class="fa-solid fa-magnifying-glass-plus text-slate-400"></i>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0">
-                                    {{ isHardwareZoomSupported ? '光學/硬體變焦' : '數位裁切變焦' }}
-                                </span>
-                            </div>
-
-                            <p v-if="cameraErrorText" class="text-xs text-rose-400 font-bold text-center px-2">
-                                <i class="fa-solid fa-circle-exclamation mr-1"></i>{{ cameraErrorText }}
-                            </p>
-                        </div>
-
-                        <div v-if="lastScanStatusText" class="text-[11px] font-bold flex items-center gap-1"
-                             :class="lastScanStatusOk ? 'text-emerald-700' : 'text-amber-700'">
-                            <i :class="lastScanStatusOk ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
-                            <span>{{ lastScanStatusText }}</span>
-                        </div>
+                    <!-- 3 步驟進度條 -->
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                        <button type="button" @click="goToOrderStep(1)"
+                            :class="orderModalStep === 1 ? 'bg-blue-600 text-white shadow-sm' : (orderModalStep > 1 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500')"
+                            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                            <span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px]">1</span>
+                            <span>基本資訊</span>
+                        </button>
+                        <button type="button" @click="goToOrderStep(2)"
+                            :class="orderModalStep === 2 ? 'bg-blue-600 text-white shadow-sm' : (orderModalStep > 2 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500')"
+                            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                            <span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px]">2</span>
+                            <span>帶入商品 ({{ orderForm.items.length }})</span>
+                        </button>
+                        <button type="button" @click="goToOrderStep(3)"
+                            :class="orderModalStep === 3 ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'"
+                            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                            <span class="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px]">3</span>
+                            <span>總金額確認</span>
+                        </button>
                     </div>
 
-                    <!-- 多選預設商品區 -->
-                    <div v-if="appConfig.products.length > 0" class="space-y-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select v-model="presetSeriesFilter" class="p-1.5 text-xs border border-slate-200 rounded-lg bg-white outline-none">
-                                <option value="ALL">全部系列</option>
-                                <option v-for="sr in analyticsAvailableSeries" :key="sr" :value="sr">{{ sr }}</option>
-                            </select>
-                            <input type="text" v-model="presetSearch" placeholder="篩選預設商品..." class="flex-1 p-1.5 text-xs border border-slate-200 rounded-lg bg-white outline-none">
-                            <button type="button" @click="addSelectedPresetsToOrder" :disabled="selectedPresetIndices.length === 0"
-                                :class="selectedPresetIndices.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-blue-700'"
-                                class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition">
-                                加入已勾選 ({{ selectedPresetIndices.length }})
-                            </button>
-                        </div>
-                        <div class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-1">
-                            <label v-for="p in filteredPresetProducts" :key="p._idx"
-                                class="flex items-center gap-2 text-xs bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-400">
-                                <input type="checkbox" :value="p._idx" v-model="selectedPresetIndices" class="rounded text-blue-600">
-                                <span v-if="p.series" class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold shrink-0">{{ p.series }}</span>
-                                <span class="truncate flex-1 font-medium">{{ p.name }}</span>
-                                <span class="text-slate-400 font-mono shrink-0">${{ getProductPrice(p) }}</span>
+                    <!-- 步驟 1：基本資訊（優先輸入訂單編號與備註，預設帶入日期／平台／狀態） -->
+                    <div v-show="orderModalStep === 1" class="space-y-4 py-1">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                訂單編號 <span class="text-slate-400 font-normal">（已自動產生，可直接修改）</span>
                             </label>
+                            <input type="text" v-model="orderForm.id" placeholder="請輸入訂單編號..."
+                                class="w-full p-3 text-base font-bold border-2 border-slate-200 focus:border-blue-500 rounded-xl bg-slate-50 focus:bg-white outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">備註 / 買家帳號 (選填)</label>
+                            <textarea v-model="orderForm.note" rows="3" placeholder="輸入買家帳號（供報表分析統計）、物流單號或備註..."
+                                class="w-full p-3 text-base border-2 border-slate-200 focus:border-blue-500 rounded-xl bg-slate-50 focus:bg-white outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                            <div class="text-xs font-bold text-slate-500">預設帶入欄位（可直接調整）</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">訂單日期</label>
+                                    <input type="date" v-model="orderForm.date"
+                                        class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">銷售平台</label>
+                                    <select v-model="orderForm.platform" class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white outline-none">
+                                        <option v-for="pl in normalizedPlatforms" :key="pl" :value="pl">{{ pl }}</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">訂單狀態</label>
+                                    <select v-model="orderForm.status" class="w-full p-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-white outline-none">
+                                        <option v-for="st in normalizedStatuses" :key="st" :value="st">{{ st }}</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- 訂單商品細項與總額均分工具 -->
-                <div class="space-y-2">
-                    <div class="flex flex-wrap justify-between items-center gap-2">
-                        <span class="text-xs font-bold text-slate-700">訂單商品細項 ({{ orderForm.items.length }} 項)</span>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" @click="distributeTotalPriceEvenly" :disabled="orderForm.items.length === 0"
-                                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
-                                <i class="fa-solid fa-scale-balanced mr-1"></i>依總額均分單價
-                            </button>
-                            <button type="button" @click="orderForm.items.push({ series: '', name: '', unitPrice: 0, quantity: 1 })"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                                + 手動新增一列
-                            </button>
+                    <!-- 步驟 2：新增 / 快速帶入商品（同時顯示 10 筆預設商品） -->
+                    <div v-show="orderModalStep === 2" class="space-y-4 py-1">
+                        <!-- 掃碼與拆賣工具 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <button type="button" @click="toggleBarcodeScanMode"
+                                    :class="isBarcodeScanActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'"
+                                    class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>{{ isBarcodeScanActive ? '關閉條碼 / QR 掃描' : '開啟條碼 / QR 掃描' }}</span>
+                                </button>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button v-for="(tpl, idx) in appConfig.splitTemplates" :key="idx" type="button" @click="applySplitTemplate(tpl)"
+                                        class="px-2.5 py-2 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-700 text-xs font-bold transition">
+                                        + 套用「{{ tpl.name }}」
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 啟用後的連續條碼掃描輸入列 -->
+                            <div v-if="isBarcodeScanActive" class="bg-indigo-50/90 border border-indigo-200 rounded-xl p-2.5 space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div class="relative flex-1 min-w-[160px]">
+                                        <i class="fa-solid fa-barcode absolute left-2.5 top-1/2 -translate-y-1/2 text-indigo-500 text-xs"></i>
+                                        <input type="text"
+                                            ref="barcodeScannerInput"
+                                            v-model="barcodeScanValue"
+                                            @keydown.enter.prevent="handleBarcodeScan"
+                                            placeholder="掃碼槍刷入或手動輸入..."
+                                            class="w-full pl-8 pr-3 py-2 text-base sm:text-xs font-mono font-bold border border-indigo-300 focus:border-indigo-600 rounded-lg bg-white outline-none">
+                                    </div>
+                                    <button type="button" @click="handleBarcodeScan"
+                                        class="px-3.5 py-2.5 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                                        加入
+                                    </button>
+                                    <button type="button" @click="toggleCameraScanner"
+                                        :class="isCameraScannerOpen ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-600' : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300'"
+                                        class="px-3 py-2.5 sm:py-2 rounded-lg border text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+                                        <i :class="isCameraScannerOpen ? 'fa-solid fa-video-slash' : 'fa-solid fa-camera'"></i>
+                                        <span>{{ isCameraScannerOpen ? '關閉鏡頭' : '重開鏡頭' }}</span>
+                                    </button>
+                                    <button type="button" @click="isScanSoundEnabled = !isScanSoundEnabled"
+                                        :class="isScanSoundEnabled ? 'bg-white text-indigo-700 border-indigo-200' : 'bg-slate-200 text-slate-500 border-slate-300'"
+                                        class="px-2.5 py-2.5 sm:py-2 rounded-lg border text-xs font-bold transition shrink-0" :title="isScanSoundEnabled ? '提示音開啟中' : '已靜音'">
+                                        <i :class="isScanSoundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'"></i>
+                                    </button>
+                                </div>
+
+                                <!-- 手機後置鏡頭即時掃碼預覽框 -->
+                                <div v-if="isCameraScannerOpen" class="bg-slate-900 rounded-xl p-3 space-y-2.5 border border-indigo-300">
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-300 px-1">
+                                        <span class="flex items-center gap-1.5 font-bold text-emerald-400">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                            支援 Micro QR / QR / 一維條碼
+                                        </span>
+                                        <span class="text-slate-400">1.5秒防連刷</span>
+                                    </div>
+
+                                    <div class="relative w-full max-w-sm mx-auto aspect-[4/3] bg-black rounded-lg overflow-hidden border border-slate-700">
+                                        <video ref="cameraVideoEl" autoplay playsinline muted
+                                            :style="!isHardwareZoomSupported ? { transform: `scale(${cameraZoomValue})`, transformOrigin: 'center center' } : {}"
+                                            class="w-full h-full object-cover transition-transform duration-150"></video>
+
+                                        <div class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+                                            <div class="w-36 h-36 sm:w-40 sm:h-40 border-2 border-emerald-400/90 rounded-2xl shadow-[0_0_0_9999px_rgba(15,23,42,0.48)] relative">
+                                                <span class="absolute -top-1 -left-1 w-4 h-4 border-t-4 border-l-4 border-amber-400 rounded-tl-md"></span>
+                                                <span class="absolute -top-1 -right-1 w-4 h-4 border-t-4 border-r-4 border-amber-400 rounded-tr-md"></span>
+                                                <span class="absolute -bottom-1 -left-1 w-4 h-4 border-b-4 border-l-4 border-amber-400 rounded-bl-md"></span>
+                                                <span class="absolute -bottom-1 -right-1 w-4 h-4 border-b-4 border-r-4 border-amber-400 rounded-br-md"></span>
+                                            </div>
+                                            <span class="mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-[10px] text-slate-200 font-medium">
+                                                請將卡匣 Micro QR Code 置於框內（約 12~18 cm）
+                                            </span>
+                                        </div>
+
+                                        <div v-if="isWasmInitializing" class="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center text-xs text-emerald-300 gap-2">
+                                            <i class="fa-solid fa-spinner fa-spin text-xl"></i>
+                                            <span>正在啟動 Micro QR 解碼引擎...</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- 鏡頭放大倍率調整滑桿 -->
+                                    <div class="max-w-sm mx-auto bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-2 flex items-center gap-2.5 text-xs text-slate-200">
+                                        <i class="fa-solid fa-magnifying-glass-minus text-slate-400"></i>
+                                        <span class="font-bold text-[11px] shrink-0 text-amber-300">
+                                            {{ Number(cameraZoomValue).toFixed(1) }}x
+                                        </span>
+                                        <input type="range"
+                                            :min="cameraZoomMin"
+                                            :max="cameraZoomMax"
+                                            :step="cameraZoomStep"
+                                            v-model.number="cameraZoomValue"
+                                            @input="applyCameraZoom"
+                                            class="flex-1 accent-emerald-400 cursor-pointer h-2 bg-slate-700 rounded-lg">
+                                        <i class="fa-solid fa-magnifying-glass-plus text-slate-400"></i>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0">
+                                            {{ isHardwareZoomSupported ? '硬體變焦' : '數位變焦' }}
+                                        </span>
+                                    </div>
+
+                                    <p v-if="cameraErrorText" class="text-xs text-rose-400 font-bold text-center px-2">
+                                        <i class="fa-solid fa-circle-exclamation mr-1"></i>{{ cameraErrorText }}
+                                    </p>
+                                </div>
+
+                                <div v-if="lastScanStatusText" class="text-[11px] font-bold flex items-center gap-1"
+                                     :class="lastScanStatusOk ? 'text-emerald-700' : 'text-amber-700'">
+                                    <i :class="lastScanStatusOk ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'"></i>
+                                    <span>{{ lastScanStatusText }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 多選預設商品區（一次完整顯示 10 筆，免捲動翻找） -->
+                        <div v-if="appConfig.products.length > 0" class="bg-white border border-slate-200 rounded-xl p-3 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                                <select v-model="presetSeriesFilter" class="p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg bg-slate-50 outline-none">
+                                    <option value="ALL">全部系列</option>
+                                    <option v-for="sr in analyticsAvailableSeries" :key="sr" :value="sr">{{ sr }}</option>
+                                </select>
+                                <input type="text" v-model="presetSearch" placeholder="搜尋預設商品..." class="flex-1 p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg bg-slate-50 outline-none">
+                                <button type="button" @click="addSelectedPresetsToOrder" :disabled="selectedPresetIndices.length === 0"
+                                    :class="selectedPresetIndices.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-blue-700'"
+                                    class="px-4 py-2.5 sm:py-2 rounded-lg bg-blue-600 text-white text-xs font-bold transition shrink-0">
+                                    加入已勾選 ({{ selectedPresetIndices.length }})
+                                </button>
+                            </div>
+
+                            <!-- 固定同時展開顯示 10 筆 -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <label v-for="p in paginatedPresetProducts" :key="p._idx"
+                                    :class="selectedPresetIndices.includes(p._idx) ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200 bg-slate-50/40'"
+                                    class="flex items-center gap-2.5 text-sm sm:text-xs p-2.5 rounded-xl border cursor-pointer hover:border-blue-400 transition">
+                                    <input type="checkbox" :value="p._idx" v-model="selectedPresetIndices" class="w-4 h-4 rounded text-blue-600 shrink-0">
+                                    <span v-if="p.series" class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold shrink-0">{{ p.series }}</span>
+                                    <span class="truncate flex-1 font-medium text-slate-800">{{ p.name }}</span>
+                                    <span class="text-slate-500 font-mono shrink-0">${{ getProductPrice(p) }}</span>
+                                </label>
+                            </div>
+
+                            <!-- 超過 10 筆時的簡易換頁 -->
+                            <div v-if="presetTotalPages > 1" class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600">
+                                <span>共 {{ filteredPresetProducts.length }} 筆商品（每頁 10 筆）</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" @click="presetCurrentPage--" :disabled="presetCurrentPage <= 1"
+                                        :class="presetCurrentPage <= 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
+                                        class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold">上一頁</button>
+                                    <span class="px-2 font-bold text-blue-700">{{ presetCurrentPage }}/{{ presetTotalPages }}</span>
+                                    <button type="button" @click="presetCurrentPage++" :disabled="presetCurrentPage >= presetTotalPages"
+                                        :class="presetCurrentPage >= presetTotalPages ? 'opacity-40 cursor-not-allowed' : 'hover:bg-slate-100'"
+                                        class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-bold">下一頁</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 已加入的商品快速預覽 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-700">
+                                    <i class="fa-solid fa-cart-shopping text-blue-600 mr-1"></i>目前已帶入 ({{ orderForm.items.length }} 項)
+                                </span>
+                                <button type="button" @click="orderForm.items.push({ series: '', name: '', unitPrice: 0, quantity: 1 })"
+                                    class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">
+                                    + 手動新增一列
+                                </button>
+                            </div>
+                            <div v-if="orderForm.items.length > 0" class="flex flex-wrap gap-1.5">
+                                <span v-for="(it, idx) in orderForm.items" :key="idx"
+                                    class="inline-flex items-center gap-1.5 text-xs bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+                                    <span class="font-medium text-slate-800">{{ it.name || '未命名商品' }}</span>
+                                    <span class="text-blue-600 font-bold">×{{ it.quantity }}</span>
+                                    <button type="button" @click="orderForm.items.splice(idx, 1); recalcOrderTotal()" class="text-slate-400 hover:text-rose-600 ml-0.5">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </span>
+                            </div>
+                            <div v-else class="text-xs text-slate-400">尚未加入任何商品，可直接掃碼、勾選上方商品或按手動新增。</div>
                         </div>
                     </div>
 
-                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        <div v-for="(it, idx) in orderForm.items" :key="idx" class="grid grid-cols-12 gap-1.5 items-center text-xs bg-slate-50 p-2 rounded-xl border border-slate-200">
-                            <input type="text" v-model="it.series" placeholder="系列" class="col-span-3 p-1.5 border border-slate-200 rounded-lg bg-white">
-                            <input type="text" v-model="it.name" placeholder="商品名稱" class="col-span-4 p-1.5 border border-slate-200 rounded-lg bg-white font-medium">
-                            <input type="number" v-model.number="it.unitPrice" @input="recalcOrderTotal" placeholder="單價" class="col-span-2 p-1.5 border border-slate-200 rounded-lg bg-white text-right font-mono">
-                            <input type="number" v-model.number="it.quantity" @input="recalcOrderTotal" min="1" placeholder="數量" class="col-span-2 p-1.5 border border-slate-200 rounded-lg bg-white text-right font-mono">
-                            <button type="button" @click="orderForm.items.splice(idx, 1); recalcOrderTotal()" class="col-span-1 text-center text-rose-500 hover:text-rose-700">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
+                    <!-- 步驟 3：明細檢視、總金額輸入與均分單價 -->
+                    <div v-show="orderModalStep === 3" class="space-y-4 py-1">
+                        <!-- 訂單摘要提示 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs flex flex-wrap gap-x-4 gap-y-1 text-slate-600">
+                            <span><strong class="text-slate-800">編號：</strong>{{ orderForm.id || '未填寫' }}</span>
+                            <span><strong class="text-slate-800">日期：</strong>{{ orderForm.date }}</span>
+                            <span><strong class="text-slate-800">平台：</strong>{{ orderForm.platform }}</span>
+                            <span><strong class="text-slate-800">狀態：</strong>{{ orderForm.status }}</span>
+                            <span v-if="orderForm.note" class="w-full text-amber-700"><strong class="text-amber-800">備註：</strong>{{ orderForm.note }}</span>
+                        </div>
+
+                        <!-- 實收總金額與均分按鈕 -->
+                        <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-sm font-extrabold text-emerald-900">訂單實收總額 (NT$)</label>
+                                <button type="button" @click="distributeTotalPriceEvenly" :disabled="orderForm.items.length === 0"
+                                    :class="orderForm.items.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-200'"
+                                    class="px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                    <span>依總額均分單價</span>
+                                </button>
+                            </div>
+                            <input type="number" v-model.number="orderForm.totalAmount"
+                                class="w-full p-3 text-right font-black text-emerald-700 text-2xl border-2 border-emerald-300 focus:border-emerald-600 rounded-xl bg-white outline-none">
+                        </div>
+
+                        <!-- 細項微調列表 -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-700">商品明細確認 ({{ orderForm.items.length }} 項)</span>
+                                <button type="button" @click="orderForm.items.push({ series: '', name: '', unitPrice: 0, quantity: 1 })"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                    + 手動新增一列
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div v-for="(it, idx) in orderForm.items" :key="idx" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-1.5 sm:items-center text-xs">
+                                    <input type="text" v-model="it.series" placeholder="系列" class="w-full sm:col-span-3 p-2 sm:p-1.5 text-base sm:text-xs border border-slate-200 rounded-lg bg-white">
+                                    <input type="text" v-model="it.name" placeholder="商品名稱" class="w-full sm:col-span-4 p-2 sm:p-1.5 text-base sm:text-xs border border-slate-200 rounded-lg bg-white font-medium">
+                                    <div class="grid grid-cols-12 gap-1.5 sm:contents">
+                                        <div class="col-span-5 sm:col-span-2">
+                                            <input type="number" v-model.number="it.unitPrice" @input="recalcOrderTotal" placeholder="單價" class="w-full p-2 sm:p-1.5 text-base sm:text-xs border border-slate-200 rounded-lg bg-white text-right font-mono">
+                                        </div>
+                                        <div class="col-span-5 sm:col-span-2">
+                                            <input type="number" v-model.number="it.quantity" @input="recalcOrderTotal" min="1" placeholder="數量" class="w-full p-2 sm:p-1.5 text-base sm:text-xs border border-slate-200 rounded-lg bg-white text-right font-mono">
+                                        </div>
+                                        <button type="button" @click="orderForm.items.splice(idx, 1); recalcOrderTotal()" class="col-span-2 sm:col-span-1 text-center text-rose-500 hover:text-rose-700 p-2">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div v-if="orderForm.items.length === 0" class="py-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                                    尚未加入商品明細，可直接輸入總金額儲存，或回到步驟 2 新增商品。
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex justify-end items-center gap-3 pt-2 border-t">
-                        <span class="text-xs font-bold text-slate-600">訂單實收總額 (NT$)：</span>
-                        <input type="number" v-model.number="orderForm.totalAmount"
-                            class="w-36 p-2 text-right font-extrabold text-emerald-600 text-base border border-slate-300 rounded-xl bg-emerald-50/40 outline-none">
-                    </div>
-                </div>
+                    <!-- Modal 底部導覽按鈕 -->
+                    <div class="flex items-center justify-between gap-2 pt-3 border-t">
+                        <button v-if="orderModalStep === 1" type="button" @click="closeOrderModal"
+                            class="px-4 py-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
+                            取消
+                        </button>
+                        <button v-else type="button" @click="goToOrderStep(orderModalStep - 1)"
+                            class="px-4 py-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>上一步</span>
+                        </button>
 
-                <!-- Modal 底部按鈕 -->
-                <div class="flex justify-end gap-2 pt-3 border-t">
-                    <button type="button" @click="closeOrderModal"
-                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
-                        取消
-                    </button>
-                    <button type="button" @click="saveOrderForm"
-                        class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <span>儲存並同步雲端</span>
-                    </button>
+                        <button v-if="orderModalStep === 1" type="button" @click="goToOrderStep(2)"
+                            class="px-5 py-3 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
+                            <span>下一步：帶入商品</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button v-else-if="orderModalStep === 2" type="button" @click="goToOrderStep(3)"
+                            class="px-5 py-3 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
+                            <span>下一步：輸入總金額</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button v-else type="button" @click="saveOrderForm"
+                            class="px-5 py-3 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>儲存並同步雲端</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1023,7 +1256,7 @@
                             <p class="text-xs text-slate-500">識別碼：<code class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-mono font-bold">{{ unknownBarcodeCode }}</code></p>
                         </div>
                     </div>
-                    <button @click="closeUnknownBarcodeModal" class="text-slate-400 hover:text-slate-600">
+                    <button @click="closeUnknownBarcodeModal" class="text-slate-400 hover:text-slate-600 p-1">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
@@ -1046,19 +1279,19 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">搜尋並選擇要綁定的現有商品：</label>
                         <input type="text" v-model="bindProductSearch" placeholder="輸入商品名稱或系列關鍵字..."
-                            class="w-full p-2 text-xs border border-slate-200 rounded-lg mb-2 outline-none focus:border-blue-500">
+                            class="w-full p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg mb-2 outline-none focus:border-blue-500">
                         <select v-model="bindTargetProductIndex" size="5"
-                            class="w-full p-1.5 text-xs border border-slate-200 rounded-xl bg-slate-50 outline-none">
+                            class="w-full p-1.5 text-sm sm:text-xs border border-slate-200 rounded-xl bg-slate-50 outline-none">
                             <option v-for="p in bindableProductOptions" :key="p._idx" :value="p._idx" class="p-1.5 rounded">
                                 {{ p.series ? `[${p.series}] ` : '' }}{{ p.name }} (NT$ {{ getProductPrice(p) }}){{ p.barcode ? ` - 原條碼:${p.barcode}` : '' }}
                             </option>
                         </select>
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" @click="closeUnknownBarcodeModal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">略過</button>
+                        <button type="button" @click="closeUnknownBarcodeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">略過</button>
                         <button type="button" @click="confirmBindExistingProduct" :disabled="bindTargetProductIndex === null"
                             :class="bindTargetProductIndex === null ? 'opacity-40 cursor-not-allowed' : 'hover:bg-blue-700'"
-                            class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold transition">
+                            class="px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold transition">
                             確認綁定並加入訂單
                         </button>
                     </div>
@@ -1070,23 +1303,23 @@
                         <div>
                             <label class="block font-bold text-slate-600 mb-1">系列 (選填)</label>
                             <input type="text" v-model="quickCreateProd.series" placeholder="例: 星辰三彈"
-                                class="w-full p-2 border border-slate-200 rounded-lg outline-none focus:border-emerald-500">
+                                class="w-full p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg outline-none focus:border-emerald-500">
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block font-bold text-slate-600 mb-1">商品名稱 *</label>
                             <input type="text" v-model="quickCreateProd.name" placeholder="例: 皮卡丘 6星"
-                                class="w-full p-2 border border-slate-200 rounded-lg outline-none focus:border-emerald-500">
+                                class="w-full p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg outline-none focus:border-emerald-500">
                         </div>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-600 mb-1">預設單價 (NT$)</label>
                         <input type="number" v-model.number="quickCreateProd.price" placeholder="0"
-                            class="w-full p-2 border border-slate-200 rounded-lg outline-none focus:border-emerald-500">
+                            class="w-full p-2.5 sm:p-2 text-base sm:text-xs border border-slate-200 rounded-lg outline-none focus:border-emerald-500">
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" @click="closeUnknownBarcodeModal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">略過</button>
+                        <button type="button" @click="closeUnknownBarcodeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">略過</button>
                         <button type="button" @click="confirmCreateAndBindProduct"
-                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                             建檔綁定並加入訂單
                         </button>
                     </div>
@@ -1190,7 +1423,6 @@
                 });
                 const appOrders = ref([]);
 
-                // 自動相容 config.json 內各種可能的 API 網址欄位名稱
                 const resolvedApiUrl = computed(() => {
                     return (appConfig.cloudApiUrl || appConfig.apiUrl || appConfig.scriptUrl || appConfig.gasUrl || appConfig.url || '').trim();
                 });
@@ -1420,10 +1652,14 @@
                     }
                 };
 
+                // ================= 3 步驟訂單 Modal 狀態 =================
                 const isOrderModalOpen = ref(false);
+                const orderModalStep = ref(1);
                 const editingOrderOriginal = ref(null);
                 const presetSeriesFilter = ref('ALL');
                 const presetSearch = ref('');
+                const presetCurrentPage = ref(1);
+                const PRESET_PAGE_SIZE = 10;
                 const selectedPresetIndices = ref([]);
 
                 const isBarcodeScanActive = ref(false);
@@ -1471,9 +1707,16 @@
                     items: []
                 });
 
+                const goToOrderStep = (step) => {
+                    if (step !== 2) {
+                        stopCameraScanner();
+                    }
+                    orderModalStep.value = Math.min(3, Math.max(1, step));
+                };
+
                 const focusBarcodeScanner = () => {
                     nextTick(() => {
-                        if (barcodeScannerInput.value && !isCameraScannerOpen.value) {
+                        if (barcodeScannerInput.value && !isCameraScannerOpen.value && orderModalStep.value === 2) {
                             barcodeScannerInput.value.focus();
                         }
                     });
@@ -1647,11 +1890,12 @@
                     }
                 };
 
-                const toggleBarcodeScanMode = () => {
+                // 點選「開啟條碼 / QR 掃描」後自動打開鏡頭，無需再選一次鏡頭掃碼
+                const toggleBarcodeScanMode = async () => {
                     isBarcodeScanActive.value = !isBarcodeScanActive.value;
                     if (isBarcodeScanActive.value) {
                         lastScanStatusText.value = '';
-                        focusBarcodeScanner();
+                        await startCameraScanner();
                     } else {
                         stopCameraScanner();
                     }
@@ -1781,11 +2025,27 @@
                         });
                 });
 
+                const presetTotalPages = computed(() => {
+                    return Math.max(1, Math.ceil(filteredPresetProducts.value.length / PRESET_PAGE_SIZE));
+                });
+
+                const paginatedPresetProducts = computed(() => {
+                    const page = Math.min(Math.max(1, presetCurrentPage.value), presetTotalPages.value);
+                    const start = (page - 1) * PRESET_PAGE_SIZE;
+                    return filteredPresetProducts.value.slice(start, start + PRESET_PAGE_SIZE);
+                });
+
+                watch([presetSeriesFilter, presetSearch], () => {
+                    presetCurrentPage.value = 1;
+                });
+
                 const openOrderModal = (order = null) => {
                     selectedPresetIndices.value = [];
                     presetSearch.value = '';
+                    presetCurrentPage.value = 1;
                     barcodeScanValue.value = '';
                     lastScanStatusText.value = '';
+                    orderModalStep.value = order ? 3 : 1;
                     if (order) {
                         editingOrderOriginal.value = order;
                         orderForm.id = order.id || '';
@@ -1808,11 +2068,11 @@
                         orderForm.items = [];
                     }
                     isOrderModalOpen.value = true;
-                    if (isBarcodeScanActive.value) focusBarcodeScanner();
                 };
 
                 const closeOrderModal = () => {
                     stopCameraScanner();
+                    isBarcodeScanActive.value = false;
                     isOrderModalOpen.value = false;
                     editingOrderOriginal.value = null;
                 };
@@ -1829,7 +2089,9 @@
                         if (!p) return;
                         addProductToOrderItems(p);
                     });
+                    const count = selectedPresetIndices.value.length;
                     selectedPresetIndices.value = [];
+                    if (count > 0) addToast(`已加入 ${count} 項商品`, 'success', 1500);
                 };
 
                 const applySplitTemplate = (tpl) => {
@@ -1894,6 +2156,8 @@
                 const analyticsProductSearch = ref('');
                 const analyticsPageSize = ref(10);
                 const analyticsCurrentPage = ref(1);
+                const analyticsBuyerSortBy = ref('revenue');
+                const analyticsBuyerSearch = ref('');
 
                 const analyticsAvailablePlatforms = computed(() => {
                     const set = new Set(normalizedPlatforms.value);
@@ -1946,6 +2210,76 @@
                         }
                         return true;
                     });
+                });
+
+                const analyticsBuyerList = computed(() => {
+                    const map = new Map();
+                    analyticsFilteredOrders.value.forEach(order => {
+                        const rawNote = order.note ? String(order.note).trim() : '';
+                        if (!rawNote) return; // 排除空白備註
+                        const orderDate = formatDate(order.date);
+
+                        if (!map.has(rawNote)) {
+                            map.set(rawNote, {
+                                name: rawNote,
+                                orderCount: 0,
+                                quantity: 0,
+                                revenue: 0,
+                                lastDate: ''
+                            });
+                        }
+                        const entry = map.get(rawNote);
+                        entry.orderCount += 1;
+                        if (orderDate && (!entry.lastDate || orderDate > entry.lastDate)) {
+                            entry.lastDate = orderDate;
+                        }
+
+                        let orderRev = 0;
+                        if (Array.isArray(order.items)) {
+                            order.items.forEach(it => {
+                                const s = getItemSeries(it);
+                                if (analyticsSeriesFilter.value !== 'ALL' && s !== analyticsSeriesFilter.value) return;
+                                const q = Number(it.quantity) || 0;
+                                entry.quantity += q;
+                                orderRev += (Number(it.unitPrice) || 0) * q;
+                            });
+                        }
+                        if (analyticsSeriesFilter.value === 'ALL' && order.totalAmount !== undefined && order.totalAmount !== null && !isNaN(Number(order.totalAmount))) {
+                            orderRev = Number(order.totalAmount);
+                        }
+                        entry.revenue += orderRev;
+                    });
+
+                    // 只保留購買次數 2 次以上的顧客
+                    const list = Array.from(map.values()).filter(x => x.orderCount >= 2);
+                    const totalRev = list.reduce((sum, x) => sum + x.revenue, 0);
+                    list.forEach(x => {
+                        x.avgOrderValue = x.orderCount > 0 ? Math.round(x.revenue / x.orderCount) : 0;
+                        x.percent = totalRev > 0 ? Math.round((x.revenue / totalRev) * 1000) / 10 : 0;
+                    });
+
+                    if (analyticsBuyerSortBy.value === 'orderCount') {
+                        list.sort((a, b) => (b.orderCount - a.orderCount) || (b.revenue - a.revenue));
+                    } else {
+                        list.sort((a, b) => (b.revenue - a.revenue) || (b.orderCount - a.orderCount));
+                    }
+                    return list;
+                });
+
+                const filteredAnalyticsBuyers = computed(() => {
+                    const q = analyticsBuyerSearch.value.trim().toLowerCase();
+                    if (!q) return analyticsBuyerList.value;
+                    return analyticsBuyerList.value.filter(b => b.name.toLowerCase().includes(q));
+                });
+
+                const buyerChartMaxValue = computed(() => {
+                    if (filteredAnalyticsBuyers.value.length === 0) return 1;
+                    return Math.max(
+                        1,
+                        ...filteredAnalyticsBuyers.value.map(b =>
+                            analyticsBuyerSortBy.value === 'orderCount' ? b.orderCount : b.revenue
+                        )
+                    );
                 });
 
                 const analyticsProductList = computed(() => {
@@ -2304,7 +2638,8 @@
                     ordersPageSize, ordersCurrentPage, ordersTotalPages, paginatedAdminOrders,
                     ordersPageRangeStart, ordersPageRangeEnd,
                     handleQuickStatusChange, deleteOrder, syncOrdersToCloud,
-                    isOrderModalOpen, editingOrderOriginal, orderForm, openOrderModal, closeOrderModal,
+                    isOrderModalOpen, orderModalStep, goToOrderStep,
+                    editingOrderOriginal, orderForm, openOrderModal, closeOrderModal,
                     isBarcodeScanActive, toggleBarcodeScanMode, barcodeScannerInput, barcodeScanValue,
                     isCameraScannerOpen, isWasmInitializing, cameraVideoEl, toggleCameraScanner, cameraErrorText,
                     isHardwareZoomSupported, cameraZoomMin, cameraZoomMax, cameraZoomStep, cameraZoomValue, applyCameraZoom,
@@ -2312,11 +2647,13 @@
                     isUnknownBarcodeModalOpen, unknownBarcodeCode, unknownBarcodeMode,
                     bindProductSearch, bindTargetProductIndex, bindableProductOptions, quickCreateProd,
                     closeUnknownBarcodeModal, confirmBindExistingProduct, confirmCreateAndBindProduct,
-                    presetSeriesFilter, presetSearch, selectedPresetIndices, filteredPresetProducts,
+                    presetSeriesFilter, presetSearch, presetCurrentPage, presetTotalPages,
+                    selectedPresetIndices, filteredPresetProducts, paginatedPresetProducts,
                     addSelectedPresetsToOrder, applySplitTemplate, distributeTotalPriceEvenly, recalcOrderTotal, saveOrderForm,
                     analyticsStatusScope, analyticsPlatformFilter, analyticsSeriesFilter, analyticsStartDate, analyticsEndDate,
                     analyticsSortBy, analyticsProductSearch, analyticsPageSize, analyticsCurrentPage,
                     analyticsTotalPages, paginatedAnalyticsProducts, analyticsPageRangeStart, analyticsPageRangeEnd, getProductRank,
+                    analyticsBuyerSortBy, analyticsBuyerSearch, analyticsBuyerList, filteredAnalyticsBuyers, buyerChartMaxValue,
                     analyticsAvailablePlatforms, analyticsAvailableSeries, hasAnalyticsFilter, resetAnalyticsFilters,
                     analyticsProductList, filteredAnalyticsProducts, filteredAnalyticsTotals,
                     analyticsSummary, analyticsSeriesBreakdown, analyticsPlatformBreakdown,
