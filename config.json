@@ -472,17 +472,17 @@
     {
       "series": "MEZASTAR 銀河 第四彈",
       "name": "索爾迦雷歐",
-      "price": 49
+      "price": 41
     },
     {
       "series": "MEZASTAR 銀河 第四彈",
       "name": "露奈雅拉",
-      "price": 49
+      "price": 41
     },
     {
       "series": "MEZASTAR 銀河 第四彈",
       "name": "戟脊龍",
-      "price": 49
+      "price": 41
     },
     {
       "series": "MEZASTAR 銀河 第四彈",
@@ -492,7 +492,7 @@
     {
       "series": "MEZASTAR 銀河 第四彈",
       "name": "薩戮德",
-      "price": 49
+      "price": 41
     },
     {
       "series": "經典卡套組",
@@ -513,31 +513,31 @@
       "barcode": "74863363",
       "series": "經典卡",
       "name": "索爾迦雷歐",
-      "price": 48
+      "price": 41
     },
     {
       "barcode": "75123863",
       "series": "經典卡",
       "name": "露奈雅拉",
-      "price": 48
+      "price": 41
     },
     {
       "barcode": "28683663",
       "series": "經典卡",
       "name": "酋雷姆",
-      "price": 48
+      "price": 41
     },
     {
       "barcode": "41486763",
       "series": "經典卡",
       "name": "萊希拉姆",
-      "price": 48
+      "price": 41
     },
     {
       "barcode": "84956563",
       "series": "經典卡",
       "name": "捷克羅姆",
-      "price": 48
+      "price": 41
     }
   ],
   "platforms": [
