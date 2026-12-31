@@ -514,6 +514,121 @@
                     </div>
                 </div>
 
+                <!-- 每日銷售橫條圖 + 生活費回血趨勢圖（雙欄精簡版） -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- 左：銷售金額橫條圖（比照各系列銷售佔比樣式） -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-bars-progress text-emerald-600"></i>每日銷售金額
+                            </h3>
+                            <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[11px] font-bold">
+                                <button type="button" @click="dailyChartRange = '1d'"
+                                    :class="dailyChartRange === '1d' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                    class="px-2.5 py-1 rounded-md transition">單天</button>
+                                <button type="button" @click="dailyChartRange = '7d'"
+                                    :class="dailyChartRange === '7d' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                    class="px-2.5 py-1 rounded-md transition">一周</button>
+                                <button type="button" @click="dailyChartRange = '30d'"
+                                    :class="dailyChartRange === '30d' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'"
+                                    class="px-2.5 py-1 rounded-md transition">一個月</button>
+                            </div>
+                        </div>
+
+                        <div v-if="analyticsDailySales.length > 0" class="space-y-3.5 max-h-60 overflow-y-auto pr-1">
+                            <div v-for="day in analyticsDailySales" :key="day.date" class="space-y-1">
+                                <div class="flex justify-between items-center text-xs gap-2">
+                                    <span class="font-bold text-slate-700 truncate">
+                                        {{ day.label }} <span class="text-slate-400 font-normal">({{ day.orderCount }} 筆 / {{ day.quantity }} 件)</span>
+                                    </span>
+                                    <span class="font-bold text-emerald-700 shrink-0">
+                                        ${{ day.revenue.toLocaleString() }} <span class="text-slate-400 font-normal">({{ day.percent }}%)</span>
+                                    </span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                                        :style="{ width: day.barWidth + '%' }"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="py-8 text-center text-xs text-slate-400">
+                            此時間範圍內尚無銷售紀錄
+                        </div>
+
+                        <div v-if="analyticsDailySales.length > 0" class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
+                            <span>區間合計：<strong class="text-slate-800">NT$ {{ dailyRangeTotalRevenue.toLocaleString() }}</strong></span>
+                            <span>日均：<strong class="text-emerald-700">NT$ {{ dailyAverageRevenue.toLocaleString() }}</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- 右：生活費回血趨勢圖（累積營收折線圖） -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-heart-pulse text-rose-500"></i>生活費回血趨勢圖
+                                </h3>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">
+                                    回血 {{ recoveryProgressPercent }}%
+                                </span>
+                            </div>
+
+                            <!-- 目標進度條 -->
+                            <div class="mb-3 space-y-1">
+                                <div class="flex justify-between text-[11px] text-slate-500">
+                                    <span>累積進帳 <strong class="text-emerald-600">NT$ {{ recoveryCurrentTotal.toLocaleString() }}</strong></span>
+                                    <span>目標 NT$ {{ recoveryTargetAmount.toLocaleString() }}</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-rose-400 to-emerald-500 rounded-full transition-all duration-500"
+                                        :style="{ width: Math.min(100, recoveryProgressPercent) + '%' }"></div>
+                                </div>
+                            </div>
+
+                            <!-- SVG 累積趨勢折線圖 -->
+                            <div v-if="recoveryTrendPoints.length > 0" class="w-full bg-slate-50/70 rounded-xl border border-slate-100 p-2.5">
+                                <svg viewBox="0 0 360 120" class="w-full h-36 overflow-visible">
+                                    <defs>
+                                        <linearGradient id="recoveryAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+                                            <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- 背景參考線 -->
+                                    <line x1="16" y1="12" x2="344" y2="12" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+                                    <line x1="16" y1="54" x2="344" y2="54" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1" />
+                                    <line x1="16" y1="96" x2="344" y2="96" stroke="#cbd5e1" stroke-width="1" />
+
+                                    <!-- 漸層面積 -->
+                                    <path :d="recoveryAreaPath" fill="url(#recoveryAreaGrad)" />
+                                    <!-- 累積折線 -->
+                                    <polyline :points="recoveryPolylinePoints" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                                    <!-- 節點圓點 -->
+                                    <g v-for="pt in recoveryTrendPoints" :key="pt.date">
+                                        <circle :cx="pt.x" :cy="pt.y" r="3.5" fill="#fff" stroke="#059669" stroke-width="2">
+                                            <title>{{ pt.date }}｜累積回血：NT$ {{ pt.cumulative.toLocaleString() }}（當日 +${{ pt.daily.toLocaleString() }}）</title>
+                                        </circle>
+                                    </g>
+
+                                    <!-- X 軸起訖日期標籤 -->
+                                    <text x="16" y="114" font-size="10" fill="#64748b" text-anchor="start">{{ recoveryTrendPoints[0].label }}</text>
+                                    <text v-if="recoveryTrendPoints.length > 1" x="344" y="114" font-size="10" fill="#64748b" text-anchor="end">{{ recoveryTrendPoints[recoveryTrendPoints.length - 1].label }}</text>
+                                </svg>
+                            </div>
+                            <div v-else class="py-10 text-center text-xs text-slate-400">
+                                尚無可繪製的累積回血紀錄
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
+                            <span>尚缺：<strong class="text-rose-600">NT$ {{ Math.max(0, recoveryTargetAmount - recoveryCurrentTotal).toLocaleString() }}</strong></span>
+                            <span class="text-slate-400">依目前篩選範圍即時計算</span>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 買家購買排行（僅顯示回購 2 次以上，直條圖呈現） -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
                     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4 pb-3 border-b">
@@ -1127,7 +1242,7 @@
                             </div>
                         </div>
 
-                        <!-- 已加入的商品快速預覽 -->
+                        <!-- 已加入的商品快速預覽（可直接修改名稱） -->
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-700">
@@ -1138,15 +1253,17 @@
                                     + 手動新增一列
                                 </button>
                             </div>
-                            <div v-if="orderForm.items.length > 0" class="flex flex-wrap gap-1.5">
-                                <span v-for="(it, idx) in orderForm.items" :key="idx"
-                                    class="inline-flex items-center gap-1.5 text-xs bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                                    <span class="font-medium text-slate-800">{{ it.name || '未命名商品' }}</span>
-                                    <span class="text-blue-600 font-bold">×{{ it.quantity }}</span>
-                                    <button type="button" @click="orderForm.items.splice(idx, 1); recalcOrderTotal()" class="text-slate-400 hover:text-rose-600 ml-0.5">
+                            <div v-if="orderForm.items.length > 0" class="space-y-1.5">
+                                <div v-for="(it, idx) in orderForm.items" :key="idx"
+                                    class="flex items-center gap-1.5 bg-white border border-slate-200 px-2 py-1.5 rounded-lg">
+                                    <input type="text" v-model="it.name" placeholder="輸入商品名稱..."
+                                        class="flex-1 min-w-0 text-sm sm:text-xs font-medium text-slate-800 bg-transparent border-b border-transparent focus:border-blue-400 outline-none px-1">
+                                    <span class="text-blue-600 font-bold text-xs shrink-0">×{{ it.quantity }}</span>
+                                    <button type="button" @click="orderForm.items.splice(idx, 1); recalcOrderTotal()"
+                                        class="text-slate-400 hover:text-rose-600 p-1 shrink-0" title="移除">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
-                                </span>
+                                </div>
                             </div>
                             <div v-else class="text-xs text-slate-400">尚未加入任何商品，可直接掃碼、勾選上方商品或按手動新增。</div>
                         </div>
@@ -2045,7 +2162,8 @@
                     presetCurrentPage.value = 1;
                     barcodeScanValue.value = '';
                     lastScanStatusText.value = '';
-                    orderModalStep.value = order ? 3 : 1;
+                    orderModalStep.value = order ? 3 : 1; // 編輯既有訂單直接開在步驟 3，新增訂單維持步驟 1
+
                     if (order) {
                         editingOrderOriginal.value = order;
                         orderForm.id = order.id || '';
@@ -2280,6 +2398,144 @@
                             analyticsBuyerSortBy.value === 'orderCount' ? b.orderCount : b.revenue
                         )
                     );
+                });
+
+                // ================= 每日銷售金額橫條圖（單天 / 一周 / 一個月） =================
+                const dailyChartRange = ref('7d'); // 預設顯示近一周 ('1d' | '7d' | '30d')
+
+                const analyticsDailySales = computed(() => {
+                    const map = new Map();
+                    const daysCount = dailyChartRange.value === '1d' ? 1 : (dailyChartRange.value === '30d' ? 30 : 7);
+
+                    // 計算區間起始日（以今天往回推 N 天）
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const startCutoff = new Date(today);
+                    startCutoff.setDate(today.getDate() - (daysCount - 1));
+                    const cutoffStr = formatDate(startCutoff);
+
+                    analyticsFilteredOrders.value.forEach(order => {
+                        const dStr = formatDate(order.date);
+                        if (!dStr || dStr < cutoffStr) return;
+
+                        if (!map.has(dStr)) {
+                            map.set(dStr, {
+                                date: dStr,
+                                label: dStr.slice(5), // MM-DD
+                                revenue: 0,
+                                orderCount: 0,
+                                quantity: 0
+                            });
+                        }
+                        const entry = map.get(dStr);
+                        entry.orderCount += 1;
+
+                        let orderRev = 0;
+                        if (Array.isArray(order.items)) {
+                            order.items.forEach(it => {
+                                const s = getItemSeries(it);
+                                if (analyticsSeriesFilter.value !== 'ALL' && s !== analyticsSeriesFilter.value) return;
+                                const q = Number(it.quantity) || 0;
+                                entry.quantity += q;
+                                orderRev += (Number(it.unitPrice) || 0) * q;
+                            });
+                        }
+                        if (analyticsSeriesFilter.value === 'ALL' && order.totalAmount !== undefined && order.totalAmount !== null && !isNaN(Number(order.totalAmount))) {
+                            orderRev = Number(order.totalAmount);
+                        }
+                        entry.revenue += orderRev;
+                    });
+
+                    // 依日期由新到舊排列（橫條圖方便先看最近幾天）
+                    const list = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+                    const totalRev = list.reduce((sum, d) => sum + d.revenue, 0);
+                    const maxRev = Math.max(1, ...list.map(d => d.revenue));
+
+                    list.forEach(d => {
+                        d.percent = totalRev > 0 ? Math.round((d.revenue / totalRev) * 1000) / 10 : 0;
+                        d.barWidth = d.revenue > 0 ? Math.max(4, Math.round((d.revenue / maxRev) * 100)) : 0;
+                    });
+                    return list;
+                });
+
+                const dailyRangeTotalRevenue = computed(() => {
+                    return analyticsDailySales.value.reduce((sum, d) => sum + d.revenue, 0);
+                });
+
+                const dailyAverageRevenue = computed(() => {
+                    if (analyticsDailySales.value.length === 0) return 0;
+                    return Math.round(dailyRangeTotalRevenue.value / analyticsDailySales.value.length);
+                });
+
+                // ================= 生活費回血趨勢圖（累積營收） =================
+                const recoveryTargetAmount = computed(() => Number(appConfig.targetAmount) || 10000);
+
+                const recoveryDailyAsc = computed(() => {
+                    const map = new Map();
+                    analyticsFilteredOrders.value.forEach(order => {
+                        const dStr = formatDate(order.date);
+                        if (!dStr) return;
+                        if (!map.has(dStr)) map.set(dStr, { date: dStr, label: dStr.slice(5), daily: 0 });
+                        let orderRev = 0;
+                        if (Array.isArray(order.items)) {
+                            order.items.forEach(it => {
+                                const s = getItemSeries(it);
+                                if (analyticsSeriesFilter.value !== 'ALL' && s !== analyticsSeriesFilter.value) return;
+                                orderRev += (Number(it.unitPrice) || 0) * (Number(it.quantity) || 0);
+                            });
+                        }
+                        if (analyticsSeriesFilter.value === 'ALL' && order.totalAmount !== undefined && order.totalAmount !== null && !isNaN(Number(order.totalAmount))) {
+                            orderRev = Number(order.totalAmount);
+                        }
+                        map.get(dStr).daily += orderRev;
+                    });
+
+                    let running = 0;
+                    return Array.from(map.values())
+                        .sort((a, b) => a.date.localeCompare(b.date))
+                        .map(d => {
+                            running += d.daily;
+                            return { ...d, cumulative: running };
+                        });
+                });
+
+                const recoveryCurrentTotal = computed(() => {
+                    const list = recoveryDailyAsc.value;
+                    return list.length > 0 ? list[list.length - 1].cumulative : 0;
+                });
+
+                const recoveryProgressPercent = computed(() => {
+                    if (recoveryTargetAmount.value <= 0) return 0;
+                    return Math.round((recoveryCurrentTotal.value / recoveryTargetAmount.value) * 1000) / 10;
+                });
+
+                const recoveryTrendPoints = computed(() => {
+                    const list = recoveryDailyAsc.value;
+                    if (list.length === 0) return [];
+                    const maxY = Math.max(1, recoveryCurrentTotal.value);
+                    const minX = 16, maxX = 344, topY = 14, baseY = 96;
+                    const spanX = maxX - minX;
+                    const spanY = baseY - topY;
+
+                    return list.map((item, idx) => {
+                        const x = list.length === 1 ? (minX + maxX) / 2 : minX + (idx / (list.length - 1)) * spanX;
+                        const y = baseY - (item.cumulative / maxY) * spanY;
+                        return { ...item, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+                    });
+                });
+
+                const recoveryPolylinePoints = computed(() => {
+                    return recoveryTrendPoints.value.map(p => `${p.x},${p.y}`).join(' ');
+                });
+
+                const recoveryAreaPath = computed(() => {
+                    const pts = recoveryTrendPoints.value;
+                    if (pts.length === 0) return '';
+                    if (pts.length === 1) {
+                        return `M 16 96 L ${pts[0].x} ${pts[0].y} L 344 ${pts[0].y} L 344 96 Z`;
+                    }
+                    const line = pts.map(p => `L ${p.x} ${p.y}`).join(' ');
+                    return `M ${pts[0].x} 96 ${line} L ${pts[pts.length - 1].x} 96 Z`;
                 });
 
                 const analyticsProductList = computed(() => {
@@ -2654,6 +2910,9 @@
                     analyticsSortBy, analyticsProductSearch, analyticsPageSize, analyticsCurrentPage,
                     analyticsTotalPages, paginatedAnalyticsProducts, analyticsPageRangeStart, analyticsPageRangeEnd, getProductRank,
                     analyticsBuyerSortBy, analyticsBuyerSearch, analyticsBuyerList, filteredAnalyticsBuyers, buyerChartMaxValue,
+                    dailyChartRange, analyticsDailySales, dailyRangeTotalRevenue, dailyAverageRevenue,
+                    recoveryTargetAmount, recoveryCurrentTotal, recoveryProgressPercent,
+                    recoveryTrendPoints, recoveryPolylinePoints, recoveryAreaPath,
                     analyticsAvailablePlatforms, analyticsAvailableSeries, hasAnalyticsFilter, resetAnalyticsFilters,
                     analyticsProductList, filteredAnalyticsProducts, filteredAnalyticsTotals,
                     analyticsSummary, analyticsSeriesBreakdown, analyticsPlatformBreakdown,
