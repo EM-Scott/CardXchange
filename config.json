@@ -456,6 +456,7 @@
       "price": 1500
     },
     {
+      "barcode": "82488363",
       "series": "MEZASTAR 銀河 第四彈",
       "name": "妙蛙花",
       "price": 41
@@ -466,6 +467,7 @@
       "price": 41
     },
     {
+      "barcode": "26505763",
       "series": "MEZASTAR 銀河 第四彈",
       "name": "水箭龜",
       "price": 41
